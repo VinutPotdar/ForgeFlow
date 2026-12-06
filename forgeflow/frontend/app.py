@@ -103,6 +103,10 @@ def _ensure_session_state() -> None:
         st.session_state["active_workflow"] = None
     if "benchmark_results" not in st.session_state:
         st.session_state["benchmark_results"] = None
+    if "recovery_timeout_sec" not in st.session_state:
+        st.session_state["recovery_timeout_sec"] = 5.0
+    if "all_workers_fail_tasks" not in st.session_state:
+        st.session_state["all_workers_fail_tasks"] = False
 
 
 def _sync_num_workers(source_key: str) -> None:
@@ -129,7 +133,9 @@ def _get_or_create_controller(num_workers: int, policy: SchedulingPolicy) -> Mai
     ctrl: MainController | None = st.session_state.get("controller")
     if ctrl is None:
         ctrl = MainController(
-            config=EngineConfig(),
+            config=EngineConfig(
+                worker_recovery_timeout_sec=float(st.session_state.get("recovery_timeout_sec", 5.0))
+            ),
             policy=policy,
             num_workers=num_workers,
         )
@@ -139,17 +145,27 @@ def _get_or_create_controller(num_workers: int, policy: SchedulingPolicy) -> Mai
         st.session_state["workers_started"] = False
     else:
         ctrl.set_policy(policy)
+        ctrl.set_worker_recovery_timeout(float(st.session_state.get("recovery_timeout_sec", 5.0)))
     return ctrl
 
 
-def _ensure_workers_running(num_workers: int, policy: SchedulingPolicy) -> MainController:
-    """Ensure the session MainController has a live worker pool of size `num_workers`."""
+def _ensure_workers_running(
+    num_workers: int,
+    policy: SchedulingPolicy,
+    *,
+    force_restart: bool = False,
+) -> MainController:
+    """Ensure the session MainController has been initialized with a worker pool.
+
+    When `force_restart` is False, already-started pools are NOT silently respawned if
+    workers have crashed, so submitting a workflow against a crashed pool exercises
+    the configured worker-recovery wait and failure handling.
+    """
     ctrl = _get_or_create_controller(num_workers, policy)
     prev_count = st.session_state.get("controller_num_workers")
     started = bool(st.session_state.get("workers_started", False))
-    pids = ctrl.worker_pool.get_pids()
 
-    if not started or prev_count != num_workers or not pids:
+    if force_restart or not started or prev_count != num_workers:
         ctrl.start_workers(num_workers=num_workers)
         st.session_state["controller_num_workers"] = num_workers
         st.session_state["workers_started"] = True
@@ -229,6 +245,19 @@ def _render_sidebar() -> None:
             on_change=_sync_policy,
             args=("sidebar_policy",),
         )
+        recovery_timeout = st.number_input(
+            "Worker Recovery Timeout (s)",
+            min_value=1.0,
+            max_value=30.0,
+            value=float(st.session_state["recovery_timeout_sec"]),
+            step=0.5,
+            key="sidebar_recovery_timeout",
+            help="Wait duration when all workers crash before terminating the workflow as FAILED.",
+        )
+        st.session_state["recovery_timeout_sec"] = float(recovery_timeout)
+        ctrl_existing: MainController | None = st.session_state.get("controller")
+        if ctrl_existing is not None:
+            ctrl_existing.set_worker_recovery_timeout(float(recovery_timeout))
 
         col1, col2 = st.columns(2)
         with col1:
@@ -238,6 +267,7 @@ def _render_sidebar() -> None:
                         _ensure_workers_running(
                             int(st.session_state["num_workers"]),
                             SchedulingPolicy(st.session_state["policy_value"]),
+                            force_restart=True,
                         )
                     st.success("Workers online.")
                 except Exception as exc:
@@ -513,9 +543,16 @@ def _render_execution_tab() -> None:
     snapshot = ctrl.get_snapshot()
     is_running = bool(snapshot.get("is_running", False))
     finished = bool(snapshot.get("finished", False))
+    recovery_remaining = snapshot.get("recovery_wait_remaining_sec")
 
-    if is_running:
+    if is_running and recovery_remaining is not None:
+        st.error(
+            f"All workers unavailable — waiting for recovery ({float(recovery_remaining):.1f}s remaining)..."
+        )
+    elif is_running:
         st.warning("Workflow execution in progress...")
+    elif finished and snapshot.get("workflow_failed"):
+        st.error(snapshot.get("workflow_error") or "Workflow failed.")
     elif finished:
         st.success(f"Workflow '{snapshot.get('workflow_name')}' finished.")
 
@@ -594,6 +631,33 @@ def _render_execution_tab() -> None:
                     st.rerun()
                 except Exception as exc:
                     st.error(f"Revive failed: {exc}")
+
+        c_all_col, fail_mode_col = st.columns([1.2, 2.0])
+        with c_all_col:
+            if st.button("Crash All Workers", key="crash_all_workers_btn", width="stretch"):
+                try:
+                    was_running = ctrl.is_running
+                    ctrl.crash_all_workers(immediate_detect=False)
+                    msg = (
+                        "Crashed all workers. Waiting for heartbeat timeout and recovery window..."
+                        if was_running
+                        else "Crashed all workers. Click Submit & Execute (or Revive / Start / Resize to recover)."
+                    )
+                    st.session_state["exec_flash"] = ("warning", msg)
+                    st.rerun()
+                except Exception as exc:
+                    st.error(f"Crash all failed: {exc}")
+        with fail_mode_col:
+            fail_all_checked = st.checkbox(
+                "Simulate Repeated Task Failures (All Workers)",
+                value=bool(snapshot.get("all_workers_fail_tasks", False)),
+                key="all_workers_fail_tasks_checkbox",
+                help="Forces every worker to fail assigned tasks so tasks exhaust max_retries=2 and mark the workflow FAILED.",
+            )
+            if fail_all_checked != bool(snapshot.get("all_workers_fail_tasks", False)):
+                ctrl.set_all_workers_fail_tasks(fail_all_checked)
+                st.session_state["all_workers_fail_tasks"] = fail_all_checked
+                st.rerun()
 
     # Live DAG Visualization
     active_wf: WorkflowDef | None = st.session_state.get("active_workflow")

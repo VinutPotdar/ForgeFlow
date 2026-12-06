@@ -22,6 +22,60 @@ class WorkflowMonitor:
         self.config: EngineConfig = config or state_manager.config
         self._lock = threading.RLock()
         self._failure_timestamps: dict[str, float] = {}
+        self._all_unavailable_since: float | None = None
+
+    def reset_recovery_watch(self) -> None:
+        """Reset any open cluster-wide unavailability timer for a fresh workflow run."""
+        with self._lock:
+            self._all_unavailable_since = None
+
+    def all_workers_unavailable(self) -> bool:
+        """Return True when no registered workers remain outside FAILED status."""
+        workers = self.state_manager.get_all_workers()
+        if not workers:
+            return True
+        return all(w.status == WorkerStatus.FAILED for w in workers)
+
+    def check_all_workers_unavailable(
+        self,
+        now: float | None = None,
+    ) -> tuple[bool, float | None]:
+        """Track cluster-wide worker unavailability and report recovery timeout expiry."""
+        ts_now = now if now is not None else time.time()
+        timeout = max(0.0, float(self.config.worker_recovery_timeout_sec))
+
+        with self._lock:
+            if not self.all_workers_unavailable():
+                if self._all_unavailable_since is not None:
+                    self._all_unavailable_since = None
+                    self.state_manager.record_event(
+                        "worker_pool_recovered",
+                        "Worker availability restored within recovery window.",
+                        timestamp=ts_now,
+                    )
+                return False, None
+
+            if self._all_unavailable_since is None:
+                self._all_unavailable_since = ts_now
+                self.state_manager.record_event(
+                    "all_workers_unavailable",
+                    f"All workers unavailable; waiting up to {timeout:.1f}s for recovery.",
+                    timestamp=ts_now,
+                )
+
+            elapsed = max(0.0, ts_now - self._all_unavailable_since)
+            remaining = max(0.0, timeout - elapsed)
+            return (elapsed >= timeout), remaining
+
+    def get_recovery_wait_remaining(self, now: float | None = None) -> float | None:
+        """Return remaining seconds in the recovery wait window if active, else None."""
+        ts_now = now if now is not None else time.time()
+        timeout = max(0.0, float(self.config.worker_recovery_timeout_sec))
+        with self._lock:
+            if self._all_unavailable_since is None or not self.all_workers_unavailable():
+                return None
+            elapsed = max(0.0, ts_now - self._all_unavailable_since)
+            return max(0.0, timeout - elapsed)
 
     def handle_heartbeat(
         self,
@@ -87,6 +141,7 @@ class WorkflowMonitor:
         self,
         worker_id: str,
         reason: str = "Worker failure",
+        count_retry: bool = True,
     ) -> list[str]:
         """Mark a worker FAILED and requeue any RUNNING tasks assigned to it."""
         self.state_manager.mark_worker_failed(worker_id, reason)
@@ -105,6 +160,7 @@ class WorkflowMonitor:
                 rec.attempt_id,
                 f"Worker '{worker_id}' failed: {reason}",
                 allow_retry=True,
+                count_retry=count_retry,
             )
             if accepted:
                 affected_task_ids.append(task_id)

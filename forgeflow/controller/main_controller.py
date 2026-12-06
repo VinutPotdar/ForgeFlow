@@ -83,6 +83,7 @@ class MainController:
         self._completion_event = threading.Event()
         self._exec_thread: threading.Thread | None = None
         self._tick_interval_sec: float = 0.05
+        self._force_fail_all_workers: bool = False
 
     def __enter__(self) -> MainController:
         return self
@@ -174,6 +175,10 @@ class MainController:
                     f"'{profile.worker_id}' to connect and register."
                 )
 
+        if self._force_fail_all_workers:
+            for profile in active_profiles:
+                self._send_to_worker(profile.worker_id, {"type": "set_fail_tasks", "enabled": True})
+
         return dict(pids)
 
     def stop_workers(self) -> None:
@@ -235,6 +240,9 @@ class MainController:
         if record is not None and record.status == WorkerStatus.FAILED:
             self.state_manager.mark_worker_available(worker_id)
 
+        if self._force_fail_all_workers:
+            self._send_to_worker(worker_id, {"type": "set_fail_tasks", "enabled": True})
+
         return pid
 
     # ------------------------------------------------------------------
@@ -256,6 +264,7 @@ class MainController:
         if policy is not None:
             self.set_policy(policy)
         self._workflow = workflow
+        self.monitor.reset_recovery_watch()
         self.state_manager.initialize_workflow(workflow)
         self._completion_event.clear()
 
@@ -334,6 +343,36 @@ class MainController:
             worker_id=worker_id,
         )
 
+    def crash_all_workers(self, immediate_detect: bool = False) -> list[str]:
+        """Hard-crash every non-failed worker to test cluster-wide unavailability."""
+        affected: list[str] = []
+        for worker in self.state_manager.get_all_workers():
+            if worker.status != WorkerStatus.FAILED or self.worker_pool.is_alive(worker.worker_id):
+                affected.extend(
+                    self.simulate_worker_crash(worker.worker_id, immediate_detect=immediate_detect)
+                )
+        return affected
+
+    def set_worker_recovery_timeout(self, timeout_sec: float) -> None:
+        """Update the recovery wait period before terminating when all workers fail."""
+        self.config.worker_recovery_timeout_sec = max(0.0, float(timeout_sec))
+
+    def set_all_workers_fail_tasks(self, enabled: bool) -> None:
+        """Enable or disable repeated task execution failure across all workers."""
+        self._force_fail_all_workers = bool(enabled)
+        with self._ipc_lock:
+            worker_ids = list(self._connections.keys())
+        for worker_id in worker_ids:
+            self._send_to_worker(
+                worker_id,
+                {"type": "set_fail_tasks", "enabled": self._force_fail_all_workers},
+            )
+        state_label = "ENABLED" if self._force_fail_all_workers else "DISABLED"
+        self.state_manager.record_event(
+            "worker_failure_mode",
+            f"Repeated task failure simulation {state_label} on all workers",
+        )
+
     # ------------------------------------------------------------------
     # Telemetry & snapshots
     # ------------------------------------------------------------------
@@ -344,11 +383,16 @@ class MainController:
 
     def get_snapshot(self) -> dict[str, Any]:
         """Return state snapshot augmented with active policy, run status, PIDs, and metrics."""
+        if self._server_sock is not None and not self.is_running:
+            self.monitor.check_heartbeats()
         snapshot = self.state_manager.get_snapshot()
         metrics = self.get_metrics()
         snapshot["policy"] = self.task_assignment.policy.name
         snapshot["is_running"] = self.is_running
         snapshot["worker_pids"] = self.worker_pool.get_pids()
+        snapshot["recovery_wait_remaining_sec"] = self.monitor.get_recovery_wait_remaining()
+        snapshot["worker_recovery_timeout_sec"] = self.config.worker_recovery_timeout_sec
+        snapshot["all_workers_fail_tasks"] = self._force_fail_all_workers
         snapshot["metrics"] = metrics_to_dict(metrics)
         return snapshot
 
@@ -368,13 +412,17 @@ class MainController:
 
             workflow = self._workflow
             if workflow is not None:
-                self.dependency_manager.propagate_upstream_failures(workflow, self.state_manager)
-                self.dependency_manager.release_ready_tasks(workflow, self.state_manager)
-                assignments = self.task_assignment.assign_ready_tasks(
-                    dispatch_callback=self._dispatch_task
-                )
-                for task_id, _worker_id, _attempt_id in assignments:
-                    self.monitor.record_reassignment_recovery(task_id)
+                expired, _remaining = self.monitor.check_all_workers_unavailable()
+                if expired:
+                    self.state_manager.fail_workflow("Workflow terminated: No available workers.")
+                else:
+                    self.dependency_manager.propagate_upstream_failures(workflow, self.state_manager)
+                    self.dependency_manager.release_ready_tasks(workflow, self.state_manager)
+                    assignments = self.task_assignment.assign_ready_tasks(
+                        dispatch_callback=self._dispatch_task
+                    )
+                    for task_id, _worker_id, _attempt_id in assignments:
+                        self.monitor.record_reassignment_recovery(task_id)
 
             tick_elapsed = time.perf_counter() - tick_start
             self.state_manager.record_controller_overhead(tick_elapsed)
@@ -417,6 +465,7 @@ class MainController:
             self.monitor.handle_worker_failure(
                 worker_id,
                 reason=f"IPC dispatch failed for task '{task_id}' (attempt {attempt_id})",
+                count_retry=False,
             )
 
     # ------------------------------------------------------------------

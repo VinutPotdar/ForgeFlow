@@ -451,3 +451,138 @@ def test_main_controller_task_simulate_error_exhausts_retries_and_propagates_fai
         downstream_rec = tasks["downstream_step"]
         assert downstream_rec.status == TaskStatus.FAILED
         assert "Blocked by failed dependency 'failing_step'" in (downstream_rec.error or "")
+
+
+def test_all_workers_crash_terminates_workflow_after_recovery_timeout() -> None:
+    """When all workers crash and none recover within timeout, workflow terminates as FAILED."""
+    cfg = EngineConfig(
+        heartbeat_interval_sec=0.2,
+        heartbeat_timeout_sec=0.7,
+        worker_recovery_timeout_sec=0.8,
+        max_retries=2,
+    )
+    wf = get_preset_workflows()["chain"]
+
+    with MainController(config=cfg, policy=SchedulingPolicy.WORKER_AWARE, num_workers=3) as controller:
+        controller.start_workers(wait_timeout_sec=10.0)
+        controller.submit_workflow(wf)
+        controller.start_execution()
+
+        # Crash every worker and let heartbeat timeout + recovery timeout expire naturally.
+        time.sleep(0.1)
+        controller.crash_all_workers(immediate_detect=False)
+
+        metrics = controller.wait_for_completion(timeout_sec=10.0)
+        snapshot = controller.get_snapshot()
+
+        assert snapshot["finished"] is True
+        assert snapshot["workflow_failed"] is True
+        assert snapshot["workflow_error"] == "Workflow terminated: No available workers."
+        assert metrics.failed_tasks == metrics.total_tasks
+        assert all(
+            t["status"] == TaskStatus.FAILED.value for t in snapshot["tasks"].values()
+        )
+        assert any(
+            ev.event_type == "workflow_failed"
+            and ev.message == "Workflow terminated: No available workers."
+            for ev in controller.state_manager.get_events()
+        )
+
+
+def test_all_workers_crash_recovers_if_worker_revived_within_timeout() -> None:
+    """Reviving a worker before worker_recovery_timeout_sec expires lets the workflow complete."""
+    cfg = EngineConfig(
+        heartbeat_interval_sec=0.2,
+        heartbeat_timeout_sec=0.7,
+        worker_recovery_timeout_sec=4.0,
+        max_retries=2,
+    )
+    wf = WorkflowDef(
+        workflow_id="recover_pool_wf",
+        name="Recover Pool WF",
+        tasks={
+            "t1": TaskSpec(task_id="t1", name="T1", operation="ingest_dataset", base_duration_sec=0.08),
+            "t2": TaskSpec(
+                task_id="t2",
+                name="T2",
+                operation="aggregate_results",
+                dependencies=["t1"],
+                base_duration_sec=0.08,
+            ),
+        },
+    )
+
+    with MainController(config=cfg, policy=SchedulingPolicy.ROUND_ROBIN, num_workers=3) as controller:
+        controller.start_workers(wait_timeout_sec=10.0)
+        controller.crash_all_workers(immediate_detect=True)
+
+        controller.submit_workflow(wf)
+        controller.start_execution()
+        time.sleep(0.35)
+        assert not controller.state_manager.is_workflow_finished()
+
+        controller.revive_worker("W1", wait_timeout_sec=10.0)
+        metrics = controller.wait_for_completion(timeout_sec=15.0)
+        snapshot = controller.get_snapshot()
+
+        assert snapshot["finished"] is True
+        assert snapshot["workflow_failed"] is False
+        assert metrics.completed_tasks == 2
+        assert metrics.success_rate == pytest.approx(1.0)
+
+
+def test_all_workers_repeatedly_fail_tasks_exhausts_retries_and_fails_workflow() -> None:
+    """When all workers repeatedly fail tasks, tasks exhaust max_retries=2 and workflow fails."""
+    cfg = EngineConfig(
+        heartbeat_interval_sec=0.2,
+        heartbeat_timeout_sec=1.5,
+        worker_recovery_timeout_sec=2.0,
+        max_retries=2,
+    )
+    wf = get_preset_workflows()["ml_pipeline"]
+
+    with MainController(config=cfg, policy=SchedulingPolicy.ROUND_ROBIN, num_workers=3) as controller:
+        controller.start_workers(wait_timeout_sec=10.0)
+        controller.set_all_workers_fail_tasks(True)
+
+        metrics = controller.run_workflow(wf, timeout_sec=15.0)
+        snapshot = controller.get_snapshot()
+
+        assert snapshot["finished"] is True
+        assert snapshot["workflow_failed"] is True
+        assert metrics.completed_tasks == 0
+        assert metrics.failed_tasks == metrics.total_tasks
+
+        tasks = controller.state_manager.get_all_tasks()
+        root_rec = tasks["dataset"]
+        assert root_rec.status == TaskStatus.FAILED
+        assert root_rec.attempt_id == 3  # 1 initial + 2 retries
+        assert root_rec.retry_count == 3
+        assert tasks["data_cleaning"].status == TaskStatus.FAILED
+        assert "Blocked by failed dependency 'dataset'" in (tasks["data_cleaning"].error or "")
+        assert tasks["final_result"].status == TaskStatus.FAILED
+
+
+def test_submit_workflow_after_all_workers_crashed_terminates_no_available_workers() -> None:
+    """Crashing all workers BEFORE submitting a workflow still waits recovery timeout and terminates."""
+    cfg = EngineConfig(
+        heartbeat_interval_sec=0.2,
+        heartbeat_timeout_sec=1.5,
+        worker_recovery_timeout_sec=0.8,
+        max_retries=2,
+    )
+    wf = get_preset_workflows()["ml_pipeline"]
+
+    with MainController(config=cfg, policy=SchedulingPolicy.ROUND_ROBIN, num_workers=4) as controller:
+        controller.start_workers(wait_timeout_sec=10.0)
+        controller.crash_all_workers(immediate_detect=False)
+
+        # Immediately submit & run before heartbeat timeout has elapsed.
+        metrics = controller.run_workflow(wf, timeout_sec=10.0)
+        snapshot = controller.get_snapshot()
+
+        assert snapshot["finished"] is True
+        assert snapshot["workflow_failed"] is True
+        assert snapshot["workflow_error"] == "Workflow terminated: No available workers."
+        assert metrics.completed_tasks == 0
+        assert metrics.failed_tasks == metrics.total_tasks

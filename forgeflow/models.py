@@ -39,6 +39,7 @@ class EngineConfig:
 
     heartbeat_interval_sec: float = 1.0
     heartbeat_timeout_sec: float = 3.0
+    worker_recovery_timeout_sec: float = 5.0
     max_retries: int = 2
     default_workers: int = 3
     max_workers: int = 4

@@ -67,6 +67,7 @@ class WorkflowStateManager:
         self._events: list[ExecutionEvent] = []
         self._workflow_start_time: float | None = None
         self._workflow_end_time: float | None = None
+        self._workflow_error: str | None = None
         self._controller_overhead_sec: float = 0.0
         self._recovery_times_sec: list[float] = []
 
@@ -85,6 +86,7 @@ class WorkflowStateManager:
             self._events.clear()
             self._workflow_start_time = time.time()
             self._workflow_end_time = None
+            self._workflow_error = None
             self._controller_overhead_sec = 0.0
             self._recovery_times_sec.clear()
 
@@ -353,6 +355,7 @@ class WorkflowStateManager:
         attempt_id: int,
         error: str,
         allow_retry: bool = True,
+        count_retry: bool = True,
     ) -> bool:
         """Handle a RUNNING task failure only if `attempt_id` matches the active attempt."""
         with self._lock:
@@ -398,17 +401,23 @@ class WorkflowStateManager:
             )
 
             if allow_retry:
-                self.requeue_task_for_retry(task_id, reason=error)
+                self.requeue_task_for_retry(task_id, reason=error, count_retry=count_retry)
             else:
                 self.mark_task_permanently_failed(task_id, error=error)
             return True
 
-    def requeue_task_for_retry(self, task_id: str, reason: str) -> bool:
-        """Increment retry_count and either requeue as READY or mark permanently FAILED."""
+    def requeue_task_for_retry(
+        self,
+        task_id: str,
+        reason: str,
+        count_retry: bool = True,
+    ) -> bool:
+        """Increment retry_count (if `count_retry`) and requeue as READY or mark FAILED."""
         with self._lock:
             record = self._require_task_locked(task_id)
             now = time.time()
-            record.retry_count += 1
+            if count_retry:
+                record.retry_count += 1
             record.error = reason
 
             if record.retry_count <= record.max_retries:
@@ -485,6 +494,41 @@ class WorkflowStateManager:
         with self._lock:
             self._recovery_times_sec.append(max(0.0, float(sec)))
 
+    def fail_workflow(self, reason: str) -> list[str]:
+        """Terminate an active workflow as FAILED and mark unfinished tasks FAILED."""
+        with self._lock:
+            now = time.time()
+            self._workflow_error = reason
+            affected_task_ids: list[str] = []
+
+            for task_id, record in self._tasks.items():
+                if record.status in (TaskStatus.PENDING, TaskStatus.READY, TaskStatus.RUNNING):
+                    if (
+                        record.status == TaskStatus.RUNNING
+                        and record.assigned_worker_id is not None
+                        and record.assigned_worker_id in self._workers
+                    ):
+                        worker = self._workers[record.assigned_worker_id]
+                        if worker.current_task_id == task_id:
+                            worker.current_task_id = None
+                            worker.current_attempt_id = None
+                            if worker.status == WorkerStatus.BUSY:
+                                worker.status = WorkerStatus.AVAILABLE
+                    record.status = TaskStatus.FAILED
+                    record.error = reason
+                    record.end_time = now
+                    if record.start_time is not None and record.duration_sec is None:
+                        record.duration_sec = max(0.0, now - record.start_time)
+                    affected_task_ids.append(task_id)
+
+            self.record_event(
+                "workflow_failed",
+                reason,
+                timestamp=now,
+            )
+            self._check_and_stamp_workflow_end_locked(now)
+            return affected_task_ids
+
     def is_workflow_finished(self) -> bool:
         """Return True when a workflow is initialized and every task is COMPLETED or FAILED."""
         with self._lock:
@@ -497,6 +541,18 @@ class WorkflowStateManager:
             for record in self._tasks.values():
                 counts[record.status.value] += 1
             counts["total"] = len(self._tasks)
+            finished = self._is_workflow_finished_locked()
+            workflow_failed = bool(
+                self._workflow_error is not None
+                or (finished and counts[TaskStatus.FAILED.value] > 0)
+            )
+            if workflow_failed and self._workflow_error is None:
+                workflow_error = (
+                    f"Workflow failed: {counts[TaskStatus.FAILED.value]} task(s) failed "
+                    f"after exhausting retries (max_retries={self.config.max_retries})."
+                )
+            else:
+                workflow_error = self._workflow_error
 
             tasks_view = {
                 tid: {
@@ -536,7 +592,9 @@ class WorkflowStateManager:
             return {
                 "workflow_id": self._workflow.workflow_id if self._workflow else None,
                 "workflow_name": self._workflow.name if self._workflow else None,
-                "finished": self._is_workflow_finished_locked(),
+                "finished": finished,
+                "workflow_failed": workflow_failed,
+                "workflow_error": workflow_error,
                 "workflow_start_time": self._workflow_start_time,
                 "workflow_end_time": self._workflow_end_time,
                 "controller_overhead_sec": self._controller_overhead_sec,

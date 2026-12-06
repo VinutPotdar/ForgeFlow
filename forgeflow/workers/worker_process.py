@@ -65,6 +65,7 @@ class WorkerProcess:
         self._send_lock = threading.Lock()
         self._stop_event = threading.Event()
         self._frozen_event = threading.Event()
+        self._force_fail_tasks = threading.Event()
         self._active_task_threads: set[threading.Thread] = set()
         self._threads_lock = threading.Lock()
 
@@ -111,12 +112,19 @@ class WorkerProcess:
         data_size_mb = float(message.get("data_size_mb", 0.0))
         base_duration_sec = float(message.get("base_duration_sec", 0.25))
         simulate_error = bool(message.get("simulate_error", False))
+        force_fail = self._force_fail_tasks.is_set()
         metadata = message.get("metadata")
         if metadata is not None and not isinstance(metadata, dict):
             metadata = {"raw_metadata": metadata}
 
         start = time.perf_counter()
         try:
+            if force_fail and not simulate_error:
+                time.sleep(min(0.15, max(0.02, base_duration_sec / max(0.1, self.capacity))))
+                raise RuntimeError(
+                    f"Worker '{self.worker_id}' failed task '{task_id}' (repeated task failure mode)"
+                )
+
             result = execute_operation(
                 operation,
                 base_duration_sec=base_duration_sec,
@@ -169,6 +177,11 @@ class WorkerProcess:
             thread.start()
         elif msg_type == "simulate_freeze":
             self._frozen_event.set()
+        elif msg_type == "set_fail_tasks":
+            if bool(message.get("enabled", False)):
+                self._force_fail_tasks.set()
+            else:
+                self._force_fail_tasks.clear()
         elif msg_type == "shutdown":
             self._stop_event.set()
 
