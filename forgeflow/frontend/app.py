@@ -32,6 +32,7 @@ from forgeflow.models import (
     SchedulingPolicy,
     TaskSpec,
     TaskStatus,
+    WorkerStatus,
     WorkflowDef,
 )
 from forgeflow.tasks_catalog import TASK_OPERATIONS, get_preset_workflows
@@ -194,14 +195,14 @@ def _build_comparison_chart(
         )
 
     fig.update_layout(
-        title=dict(text=title, x=0.5, xanchor="center"),
+        title=dict(text=title, x=0.5, xanchor="center", y=0.97, yanchor="top"),
         barmode="group",
         xaxis_title="Workflow",
         yaxis_title=y_label,
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        margin=dict(l=32, r=24, t=52, b=36),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5),
+        margin=dict(l=32, r=24, t=56, b=72),
+        legend=dict(orientation="h", yanchor="top", y=-0.22, xanchor="center", x=0.5),
     )
     return fig
 
@@ -248,9 +249,17 @@ def _render_sidebar() -> None:
 
         ctrl: MainController | None = st.session_state.get("controller")
         if ctrl is not None and st.session_state.get("workers_started"):
-            pids = ctrl.worker_pool.get_pids()
-            alive_count = sum(1 for wid in pids if ctrl.worker_pool.is_alive(wid))
-            st.success(f"Pool Online: {alive_count}/{len(pids)} alive")
+            workers = ctrl.state_manager.get_all_workers()
+            total_workers = len(workers) if workers else int(st.session_state["num_workers"])
+            alive_count = sum(
+                1
+                for w in workers
+                if w.status != WorkerStatus.FAILED and ctrl.worker_pool.is_alive(w.worker_id)
+            )
+            if alive_count == total_workers:
+                st.success(f"Pool Online: {alive_count}/{total_workers} alive")
+            else:
+                st.warning(f"Pool Degraded: {alive_count}/{total_workers} alive")
             st.caption(f"IPC Port: {ctrl.ipc_port or 'N/A'} | Policy: {st.session_state['policy_value']}")
         else:
             st.info("Pool Idle (starts automatically on execution)")
@@ -534,6 +543,13 @@ def _render_execution_tab() -> None:
         ]
         st.dataframe(pd.DataFrame(worker_rows), width="stretch", hide_index=True)
 
+        if "exec_flash" in st.session_state and st.session_state["exec_flash"]:
+            flash_level, flash_msg = st.session_state.pop("exec_flash")
+            if flash_level == "success":
+                st.success(flash_msg)
+            elif flash_level == "warning":
+                st.warning(flash_msg)
+
         w_sel_col, b1, b2, b3 = st.columns([1.2, 1.2, 1.4, 1.1])
         with w_sel_col:
             target_worker = st.selectbox(
@@ -546,7 +562,11 @@ def _render_execution_tab() -> None:
             if st.button("Simulate Hard Crash", key="crash_worker_btn", width="stretch"):
                 try:
                     ctrl.simulate_worker_crash(target_worker, immediate_detect=False)
-                    st.warning(f"Hard-crashed worker '{target_worker}'. Heartbeat timeout will detect failure.")
+                    st.session_state["exec_flash"] = (
+                        "warning",
+                        f"Hard-crashed worker '{target_worker}'. Heartbeat timeout will detect failure.",
+                    )
+                    st.rerun()
                 except Exception as exc:
                     st.error(f"Crash simulation failed: {exc}")
         with b2:
@@ -554,7 +574,11 @@ def _render_execution_tab() -> None:
             if st.button("Simulate Freeze (Stop Heartbeats)", key="freeze_worker_btn", width="stretch"):
                 try:
                     ctrl.simulate_worker_freeze(target_worker)
-                    st.warning(f"Froze heartbeats on worker '{target_worker}'.")
+                    st.session_state["exec_flash"] = (
+                        "warning",
+                        f"Froze heartbeats on worker '{target_worker}'.",
+                    )
+                    st.rerun()
                 except Exception as exc:
                     st.error(f"Freeze simulation failed: {exc}")
         with b3:
@@ -563,7 +587,11 @@ def _render_execution_tab() -> None:
                 try:
                     with st.spinner(f"Reviving worker '{target_worker}'..."):
                         new_pid = ctrl.revive_worker(target_worker)
-                    st.success(f"Worker '{target_worker}' revived (PID {new_pid}).")
+                    st.session_state["exec_flash"] = (
+                        "success",
+                        f"Worker '{target_worker}' revived (PID {new_pid}).",
+                    )
+                    st.rerun()
                 except Exception as exc:
                     st.error(f"Revive failed: {exc}")
 
@@ -606,7 +634,7 @@ def _render_execution_tab() -> None:
                 "event_type": ev.event_type,
                 "task_id": ev.task_id or "-",
                 "worker_id": ev.worker_id or "-",
-                "attempt_id": ev.attempt_id if ev.attempt_id is not None else "-",
+                "attempt_id": str(ev.attempt_id) if ev.attempt_id is not None else "-",
                 "message": ev.message,
             }
             for ev in reversed(events)

@@ -257,16 +257,16 @@ def build_dag_figure(
     min_y, max_y = min(ys), max(ys)
 
     fig.update_layout(
-        title=dict(text=resolved_title, x=0.5, xanchor="center"),
+        title=dict(text=resolved_title, x=0.5, xanchor="center", y=0.97, yanchor="top"),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         hovermode="closest",
         autosize=True,
-        margin=dict(l=24, r=24, t=72, b=24),
+        margin=dict(l=24, r=24, t=56, b=56),
         legend=dict(
             orientation="h",
-            yanchor="bottom",
-            y=1.02,
+            yanchor="top",
+            y=-0.06,
             xanchor="center",
             x=0.5,
             itemsizing="constant",
