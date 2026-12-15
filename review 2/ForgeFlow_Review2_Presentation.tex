@@ -1,0 +1,652 @@
+\documentclass[aspectratio=43]{beamer}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+
+% --- Color Palette (BMSIT&M Academic Navy & Teal) ---
+\definecolor{ffnavy}{RGB}{15,41,66}
+\definecolor{ffblue}{RGB}{29,78,137}
+\definecolor{ffteal}{RGB}{14,124,123}
+\definecolor{ffslate}{RGB}{74,85,104}
+\definecolor{fflight}{RGB}{240,245,250}
+\definecolor{ffamber}{RGB}{217,119,6}
+\definecolor{ffred}{RGB}{185,28,28}
+\definecolor{ffgreen}{RGB}{21,128,61}
+
+\setbeamercolor{structure}{fg=ffnavy}
+\setbeamercolor{palette primary}{bg=ffnavy,fg=white}
+\setbeamercolor{palette secondary}{bg=ffblue,fg=white}
+\setbeamercolor{palette tertiary}{bg=ffteal,fg=white}
+\setbeamercolor{frametitle}{bg=ffnavy,fg=white}
+\setbeamercolor{title}{bg=ffnavy,fg=white}
+\setbeamercolor{block title}{bg=ffblue,fg=white}
+\setbeamercolor{block body}{bg=fflight,fg=black}
+\setbeamercolor{block title alerted}{bg=ffred,fg=white}
+\setbeamercolor{block body alerted}{bg=red!5,fg=black}
+\setbeamercolor{block title example}{bg=ffteal,fg=white}
+\setbeamercolor{block body example}{bg=teal!5,fg=black}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{enumerate items}[default]
+
+% Custom Footer matching Review 2 Template
+\setbeamertemplate{footline}{
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.25\paperwidth,ht=2.3ex,dp=1ex,left]{palette primary}%
+      \hspace*{2ex}\scriptsize 08-12-2026
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.35\paperwidth,ht=2.3ex,dp=1ex,center]{palette secondary}%
+      \scriptsize Dept. of CSE, BMSIT\&M
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.40\paperwidth,ht=2.3ex,dp=1ex,right]{palette tertiary}%
+      \scriptsize Mini Project Review 2 \hspace*{1.5ex} \insertframenumber{} / \inserttotalframenumber\hspace*{2ex}
+    \end{beamercolorbox}%
+  }%
+  \vskip0pt%
+}
+
+% --- Presentation Metadata ---
+\title[ForgeFlow: Distributed Workflow Engine]{\textbf{ForgeFlow: Distributed Workflow Engine}}
+\subtitle{MINI PROJECT REVIEW 2 PRESENTATION (BCS506) \,|\, Academic Year 2026--27}
+\author[Vinut, Mallikarjun, Abhishek, Krishna]{%
+  Vinut (1TD24CS341) \quad Mallikarjun (1TD24CS144)\\
+  Abhishek (1TD24CS007) \quad Krishna (1TD24CS121)\\[0.5em]
+  \small\textbf{Guide:} Dr.\ N.\ Rakesh, Professor \& Division Head V, Dept.\ of CSE, BMSIT\&M
+}
+\institute[BMSIT\&M]{%
+  Department of Computer Science \& Engineering\\
+  BMS Institute of Technology \& Management (Autonomous Institution Under VTU)\\
+  Yelahanka, Bengaluru -- 560119
+}
+\date{08 December 2026}
+
+\begin{document}
+
+% ==============================================================================
+% TITLE SLIDE
+% ==============================================================================
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% ==============================================================================
+% 1. CONTENT / AGENDA
+% ==============================================================================
+\section{Content}
+\begin{frame}{Content}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{enumerate}
+        \item Abstract
+        \item Introduction
+        \item Motivation
+        \item Problem Statement
+        \item Objectives of the Work
+        \item Methodology
+        \item System Architecture \& Diagrams
+        \item Algorithms Used in the Project
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{enumerate}
+        \setcounter{enumi}{8}
+        \item Experimental Setup
+        \item Demonstration of Project
+        \item Result Analysis
+        \item SDG Mapped
+        \item Complex Engineering Problem
+        \item Conclusion \& Future Enhancement
+        \item References
+      \end{enumerate}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% 2. ABSTRACT
+% ==============================================================================
+\section{Abstract}
+\begin{frame}{Abstract}
+  \begin{block}{Overview}
+    \textbf{ForgeFlow} is a multi-process, master--worker distributed workflow execution engine built in Python with an interactive Streamlit and Plotly dashboard. It models computational pipelines as Directed Acyclic Graphs (DAGs), validates acyclic dependencies with \texttt{NetworkX}, and dispatches ready tasks to isolated Python OS worker subprocesses over a localhost TCP JSON-lines IPC protocol.
+  \end{block}
+  \vspace{0.3em}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{exampleblock}{Key Capabilities}
+        \footnotesize
+        \begin{itemize}
+          \item Modular controller separating dependency resolution, scheduling, and fault monitoring.
+          \item Heartbeat-based crash/freeze detection (\texttt{1.0s} interval, \texttt{3.0s} timeout) with bounded retries (\texttt{max\_retries=2}) and monotonic \texttt{attempt\_id} guards.
+          \item Downstream failure cascade and cluster-wide recovery wait (\texttt{5.0s} default).
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Measured Outcomes}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{39/39} automated \texttt{pytest} unit, runtime, and E2E benchmark tests pass.
+          \item \textbf{Worker-Aware} scheduling reduces data movement by up to \textbf{100\%} on \texttt{ml\_pipeline} and \texttt{chain} and reduces makespan by up to \textbf{11.1\%}.
+          \item Sub-millisecond (\textbf{0.29--0.71\,ms}) task re-dispatch latency after failure detection.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% 3. INTRODUCTION
+% ==============================================================================
+\section{Introduction}
+\begin{frame}{Introduction}
+  \begin{itemize}
+    \item Modern analytics and machine learning pipelines consist of interdependent stages modeled as \textbf{Directed Acyclic Graphs (DAGs)}.
+    \item Independent branches run concurrently across heterogeneous compute workers, whereas dependent stages wait for upstream outputs.
+    \item A distributed workflow engine must jointly coordinate: \textbf{DAG validation}, \textbf{locality- and capacity-aware scheduling}, \textbf{process-isolated execution}, and \textbf{deterministic fault recovery}.
+  \end{itemize}
+  \vspace{0.35em}
+  \begin{block}{ForgeFlow Reference Workload: \texttt{ml\_pipeline} DAG (7 Tasks)}
+    \centering
+    \begin{tikzpicture}[
+      node distance=0.45cm and 0.55cm,
+      task/.style={rectangle,rounded corners=3pt,draw=ffblue,fill=fflight,thick,
+                   font=\scriptsize\bfseries,minimum height=0.65cm,align=center,inner sep=3pt},
+      arr/.style={-{Stealth[length=2mm]},thick,ffnavy}
+    ]
+      \node[task] (ds) {Dataset\\[-1pt]\tiny 120\,MB, 0.30s};
+      \node[task, right=of ds] (dc) {Data Cleaning\\[-1pt]\tiny 100\,MB, 0.35s};
+      \node[task, right=of dc] (fe) {Feature Ext.\\[-1pt]\tiny 80\,MB, 0.40s};
+      \node[task, above right=0.18cm and 0.55cm of fe] (ma) {Model A\\[-1pt]\tiny 60\,MB, 0.50s};
+      \node[task, below right=0.18cm and 0.55cm of fe] (mb) {Model B\\[-1pt]\tiny 60\,MB, 0.50s};
+      \node[task, right=2.15cm of fe] (ev) {Evaluation\\[-1pt]\tiny 40\,MB, 0.35s};
+      \node[task, right=of ev] (fr) {Final Result\\[-1pt]\tiny 15\,MB, 0.20s};
+
+      \draw[arr] (ds) -- (dc);
+      \draw[arr] (dc) -- (fe);
+      \draw[arr] (fe) -- (ma);
+      \draw[arr] (fe) -- (mb);
+      \draw[arr] (ma) -- (ev);
+      \draw[arr] (mb) -- (ev);
+      \draw[arr] (ev) -- (fr);
+    \end{tikzpicture}
+  \end{block}
+\end{frame}
+
+% ==============================================================================
+% 4. MOTIVATION
+% ==============================================================================
+\section{Motivation}
+\begin{frame}{Motivation}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Limitations of Naive Execution}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{Tightly Coupled Controllers:} Mixing DAG logic, scheduling, and recovery creates brittle code that is hard to test or extend.
+          \item \textbf{Locality-Blind Dispatch:} Round-Robin ignores worker compute heterogeneity and cached datasets, causing avoidable network/data transfers.
+          \item \textbf{Silent Failures \& Stale Results:} Frozen workers or late completions from prior attempts can corrupt workflow state without strict epoch/attempt guards.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Why ForgeFlow?}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{Clean Separation of Concerns:} Independently testable modules communicating via an \texttt{RLock}-protected state store.
+          \item \textbf{Real OS Subprocess Workers:} Genuine TCP JSON-lines IPC rather than in-memory mock threads.
+          \item \textbf{Observable Benchmarks:} Live fault injection and head-to-head comparison of \texttt{RoundRobin} vs.\ \texttt{WorkerAware} across 6 metrics.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% 5. PROBLEM STATEMENT
+% ==============================================================================
+\section{Problem Statement}
+\begin{frame}{Problem Statement}
+  \begin{block}{Formal Problem Statement}
+    \normalsize
+    \textbf{Design and develop} a modular, fault-tolerant distributed DAG workflow execution engine (\textbf{ForgeFlow}) that decouples dependency management, pluggable task scheduling, and heartbeat-based monitoring over a thread-safe shared state store to orchestrate parallel tasks across heterogeneous OS worker processes with stale-attempt protection, bounded retry recovery, and quantitative policy benchmarking.
+  \end{block}
+  \vspace{0.5em}
+  \begin{columns}[T]
+    \begin{column}{0.32\textwidth}
+      \begin{block}{\centering Structural Safety}
+        \footnotesize Reject cyclic, empty, self-dependent, or malformed DAGs prior to execution.
+      \end{block}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{block}{\centering Smart Placement}
+        \footnotesize Balance worker compute speed, cached dataset locality, and prior failure penalties.
+      \end{block}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{block}{\centering Resilient Runtime}
+        \footnotesize Detect crashes/freezes via heartbeats, reject late results, and cascade permanent failures.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% 6. OBJECTIVES OF THE WORK (STRICTLY 3 OBJECTIVES)
+% ==============================================================================
+\section{Objectives of the Work}
+\begin{frame}{Objectives of the Work}
+  \begin{enumerate}
+    \item \textbf{DAG Validation \& Modular State Coordination:} Build a thread-safe central state manager and \texttt{NetworkX}-backed dependency engine that validates workflow DAGs, releases tasks in topological order, and isolates dependency resolution, scheduling, and health monitoring.
+    \vspace{0.6em}
+    \item \textbf{Process-Isolated Execution \& Fault Recovery:} Execute tasks across independent Python OS worker subprocesses over localhost TCP JSON-lines sockets with heartbeat monitoring (\texttt{1.0s}/\texttt{3.0s}), bounded retries (\texttt{max\_retries=2}), monotonic \texttt{attempt\_id} guards, and downstream failure propagation.
+    \vspace{0.6em}
+    \item \textbf{Locality-Aware Scheduling \& Empirical Evaluation:} Implement and benchmark a composite \texttt{WorkerAwarePolicy} (capacity, dataset locality, and health penalty) against \texttt{RoundRobinPolicy} via an interactive Streamlit dashboard across normal and failure-injected workloads.
+  \end{enumerate}
+\end{frame}
+
+% ==============================================================================
+% 7. METHODOLOGY
+% ==============================================================================
+\section{Methodology}
+\begin{frame}{Methodology}
+  \begin{block}{Modular Separation \& End-to-End Execution Lifecycle}
+    \footnotesize
+    The \texttt{MainController} runs a background coordinator loop (\texttt{0.05s} tick) orchestrating four decoupled subsystems around \texttt{WorkflowStateManager}:
+  \end{block}
+  \vspace{0.25em}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \footnotesize
+      \begin{enumerate}
+        \item \textbf{Submit \& Validate:} \texttt{DependencyManager} constructs a \texttt{nx.DiGraph}, verifies acyclicity, and initializes \texttt{TaskRecord}s as \texttt{PENDING}.
+        \item \textbf{Release Ready Tasks:} Any \texttt{PENDING} task whose dependencies are all \texttt{COMPLETED} transitions to \texttt{READY}.
+        \item \textbf{Schedule \& Dispatch:} \texttt{TaskAssignment} pairs \texttt{READY} tasks with \texttt{AVAILABLE} workers via the active policy, increments \texttt{attempt\_id}, and sends \texttt{execute\_task} over TCP.
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \footnotesize
+      \begin{enumerate}
+        \setcounter{enumi}{3}
+        \item \textbf{Monitor \& Recover:} \texttt{WorkflowMonitor} tracks \texttt{1.0s} heartbeats; workers silent beyond \texttt{3.0s} become \texttt{FAILED} and interrupted \texttt{RUNNING} tasks requeue if \texttt{retry\_count <= max\_retries}.
+        \item \textbf{Guard \& Propagate:} \texttt{complete\_task} accepts results only if \texttt{attempt\_id} matches; exhausted retries trigger \texttt{propagate\_upstream\_failures}.
+        \item \textbf{Evaluate:} \texttt{metrics.py} \& \texttt{benchmark.py} aggregate makespan, data movement, utilization, and recovery latency.
+      \end{enumerate}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% 8. SYSTEM ARCHITECTURE & DIAGRAMS
+% ==============================================================================
+\section{System Architecture \& Diagrams}
+\begin{frame}{System Architecture: 3-Layer Design}
+  \begin{columns}[T]
+    \begin{column}{0.53\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{assets/arch_diagram.png}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \centering
+      \begin{tikzpicture}[
+        box/.style={rectangle,rounded corners=2pt,draw=ffnavy,fill=fflight,
+                    font=\tiny\bfseries,text width=4.6cm,align=center,inner sep=3pt},
+        sub/.style={rectangle,rounded corners=2pt,draw=ffteal,fill=white,
+                    font=\tiny,text width=2.15cm,align=center,inner sep=2pt},
+        arr/.style={-{Stealth[length=1.8mm]},thick,ffblue}
+      ]
+        \node[box,fill=ffblue!15] (ui) {Presentation Layer\\Streamlit + Plotly DAG UI};
+        \node[box,below=0.32cm of ui,fill=ffnavy!10] (ctrl) {MainController (0.05s tick)\\TCP JSON-lines Server (127.0.0.1)};
+        \coordinate[below=0.25cm of ctrl] (c1);
+        \node[sub,anchor=north east,xshift=-0.1cm] at (c1) (dm) {DependencyManager\\(NetworkX DAG)};
+        \node[sub,anchor=north west,xshift=0.1cm] at (c1) (ta) {TaskAssignment\\(RR / WorkerAware)};
+        \node[sub,below=0.20cm of dm] (wm) {WorkflowMonitor\\(Heartbeat/Retry)};
+        \node[sub,below=0.20cm of ta] (sm) {StateManager\\(RLock + attempt\_id)};
+        \node[box,below=2.15cm of ctrl,fill=ffteal!12] (wp) {WorkerPool Subprocesses\\W1 (1.5x) \textbar{} W2 (1.0x) \textbar{} W3 (0.75x) \textbar{} W4 (1.25x)};
+
+        \draw[arr] (ui) -- (ctrl);
+        \draw[arr] (ctrl) -- (c1);
+        \draw[arr] (sm.south -| ctrl.south) -- (wp);
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Data Flow \& Activity Diagrams}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \centering
+      \textbf{\scriptsize Level 0 \& Level 1 Data Flow Diagram}\\[0.2em]
+      \includegraphics[width=\textwidth,height=0.68\textheight,keepaspectratio]{assets/dfd_level0_1.png}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \centering
+      \textbf{\scriptsize Use Case \& Execution Activity Flow}\\[0.2em]
+      \includegraphics[width=\textwidth,height=0.68\textheight,keepaspectratio]{assets/use_case_activity.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Sequence \& State Transition Diagrams}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \centering
+      \textbf{\scriptsize Execution Sequence \& Fault Recovery}\\[0.2em]
+      \includegraphics[width=\textwidth,height=0.68\textheight,keepaspectratio]{assets/sequence_transition.png}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \centering
+      \textbf{\scriptsize Task Lifecycle State Machine}\\[0.35em]
+      \begin{tikzpicture}[
+        st/.style={rectangle,rounded corners=3pt,draw=ffnavy,fill=fflight,
+                   font=\tiny\bfseries,minimum width=1.85cm,minimum height=0.52cm,align=center},
+        arr/.style={-{Stealth[length=1.6mm]},thick,ffblue}
+      ]
+        \node[st] (p) {PENDING};
+        \node[st,below=0.45cm of p,fill=ffamber!15!white,draw=ffamber] (r) {READY};
+        \node[st,below=0.45cm of r,fill=ffblue!12!white,draw=ffblue] (run) {RUNNING};
+        \node[st,below left=0.55cm and 0.1cm of run,fill=ffgreen!12!white,draw=ffgreen] (c) {COMPLETED};
+        \node[st,below right=0.55cm and 0.1cm of run,fill=ffred!12!white,draw=ffred] (f) {FAILED};
+
+        \draw[arr] (p) -- node[right,font=\tiny]{deps done} (r);
+        \draw[arr] (r) -- node[right,font=\tiny]{assign ($\text{attempt\_id}++$)} (run);
+        \draw[arr] (run) -- node[left,font=\tiny]{ok + valid id} (c);
+        \draw[arr] (run) -- node[right,font=\tiny]{exhausted} (f);
+        \draw[arr] (run.west) to[bend right=55] node[left,font=\tiny,align=center]{crash/err\\retry$\le 2$} (r.west);
+        \draw[arr,ffred] (p.east) to[bend left=55] node[right,font=\tiny,align=center]{upstream\\cascade} (f.east);
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% 9. ALGORITHMS USED IN THE PROJECT
+% ==============================================================================
+\section{Algorithms Used in the Project}
+\begin{frame}{Algorithms Used in the Project}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{1. Topological Readiness Check}
+        \footnotesize
+        Validate DAG via \texttt{nx.is\_directed\_acyclic\_graph}; compute \texttt{nx.topological\_sort}. Promote \texttt{PENDING} task $t$ to \texttt{READY} iff $\forall u \in \text{deps}(t),\ \text{status}(u)=\text{COMPLETED}$. Cascade \texttt{FAILED} if any dependency fails.
+      \end{block}
+      \begin{block}{2. Round-Robin Policy}
+        \footnotesize
+        Sorts \texttt{AVAILABLE} workers by \texttt{worker\_id} and rotates cursor to the next worker after \texttt{\_last\_selected\_worker\_id}, ensuring fair task counts without considering heterogeneity or data locality.
+      \end{block}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \begin{exampleblock}{3. Worker-Aware Cost Model}
+        \footnotesize
+        Selects eligible worker $w$ minimizing total estimated cost:
+        \[
+          C(t,w) = \frac{d_t}{c_w} + \alpha \cdot M(t,w) + \beta \cdot f_w
+        \]
+        where $d_t = \max(0.01, \text{base\_duration})$, $c_w = \max(0.1, \text{capacity}_w)$, $\alpha = 0.01\,\text{s/MB}$, $\beta = 0.5\,\text{s}$, $f_w = \text{failure\_count}_w$, and
+        \[
+          M(t,w) = \begin{cases} 0, & \text{key}(t) \in \text{local\_datasets}(w) \\ \text{size\_mb}(t), & \text{otherwise.} \end{cases}
+        \]
+      \end{exampleblock}
+      \begin{block}{4. Heartbeat \& Bounded Recovery}
+        \footnotesize
+        Every \texttt{0.05s} tick checks $(t_{\text{now}} - \text{last\_hb}_w) > 3.0\text{s}$; fails timed-out workers, requeues \texttt{RUNNING} tasks ($\text{retries} \le 2$), and validates \texttt{attempt\_id} on completion.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% 10. EXPERIMENTAL SETUP
+% ==============================================================================
+\section{Experimental Setup}
+\begin{frame}{Experimental Setup}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Software \& Runtime Configuration}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Runtime:} Python 3.14, \texttt{pytest} 9.2.0, \texttt{NetworkX} 3.7
+          \item \textbf{UI \& Charts:} \texttt{Streamlit} 1.68.0, \texttt{Plotly} 7.2.0, \texttt{Pandas} 3.1.2, \texttt{Matplotlib} 3.11.2
+          \item \textbf{IPC:} Localhost (\texttt{127.0.0.1}) TCP JSON-lines
+          \item \textbf{Controller Tick:} \texttt{0.05s}
+          \item \textbf{Heartbeat / Timeout:} \texttt{1.0s} interval / \texttt{3.0s} timeout
+          \item \textbf{Recovery Wait / Retries:} \texttt{5.0s} pool timeout / \texttt{max\_retries=2}
+        \end{itemize}
+      \end{block}
+      \begin{block}{4 Preset DAG Workloads}
+        \scriptsize
+        \begin{itemize}
+          \item \texttt{ml\_pipeline} (7 tasks): linear + diamond fork/join
+          \item \texttt{chain} (5 tasks): strictly sequential pipeline
+          \item \texttt{fan\_out\_fan\_in} (6 tasks): 4-way scatter--gather
+          \item \texttt{independent\_branches} (9 tasks): 3 concurrent pipelines
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \begin{block}{Heterogeneous Worker Profiles (W1--W4)}
+        \scriptsize
+        \centering
+        \begin{tabular}{@{}lcl@{}}
+          \toprule
+          \textbf{ID} & \textbf{Cap.} & \textbf{Cached \texttt{local\_datasets}} \\
+          \midrule
+          W1 & 1.50 & \texttt{raw\_dataset}, \texttt{features\_cache}, \texttt{model\_a\_data} \\
+          W2 & 1.00 & \texttt{cleaned\_dataset}, \texttt{model\_b\_data} \\
+          W3 & 0.75 & \texttt{eval\_dataset} \\
+          W4 & 1.25 & \texttt{raw\_dataset}, \texttt{eval\_dataset} \\
+          \bottomrule
+        \end{tabular}
+      \end{block}
+      \centering
+      \includegraphics[width=\textwidth,height=0.38\textheight,keepaspectratio]{assets/ml_pipeline_dag.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% 11. DEMONSTRATION OF PROJECT
+% ==============================================================================
+\section{Demonstration of Project}
+\begin{frame}{Demonstration: Dashboard \& Fault Injection}
+  \begin{columns}[T]
+    \begin{column}{0.44\textwidth}
+      \begin{block}{3-Tab Streamlit Dashboard}
+        \scriptsize
+        \begin{enumerate}
+          \item \textbf{Workflow Builder:} Load presets, edit nodes, validate DAG, toggle \texttt{simulate\_error}.
+          \item \textbf{Live Execution:} Pool size (1--4), policy toggle, color-coded DAG, crash/freeze/revive buttons.
+          \item \textbf{Policy Benchmarks:} Head-to-head multi-process trials with 6 Plotly comparison charts.
+        \end{enumerate}
+      \end{block}
+      \begin{exampleblock}{Verified Failure Modes (\texttt{ml\_pipeline})}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Single Crash (W1):} 7/7 completed (100\%), 1 retry, 5.570\,s, 0.32\,ms re-dispatch.
+          \item \textbf{All-Workers Crash (wait=2s):} 1/7 completed, 4.769\,s to \texttt{"Workflow terminated: No available workers."}
+          \item \textbf{Repeated Task Error:} 3 retries on \texttt{dataset}, 6 downstream cascade-failed (0.518\,s).
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.54\textwidth}
+      \centering
+      \textbf{\scriptsize Live Execution with Fault Recovery}\\[0.15em]
+      \includegraphics[width=\textwidth,height=0.36\textheight,keepaspectratio]{assets/demo_failure_dag.png}\\[0.3em]
+      \textbf{\scriptsize All-Workers Crash Termination State}\\[0.15em]
+      \includegraphics[width=\textwidth,height=0.36\textheight,keepaspectratio]{assets/demo_all_crash.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Demonstration: Live Benchmark Comparison Tab}
+  \centering
+  \textbf{\scriptsize Tab 3: Policy Comparison Summary \& 6 Interactive Plotly Metric Charts}\\[0.25em]
+  \includegraphics[width=0.92\textwidth,height=0.68\textheight,keepaspectratio]{assets/demo_benchmarks.png}
+\end{frame}
+
+% ==============================================================================
+% 12. RESULT ANALYSIS
+% ==============================================================================
+\section{Result Analysis}
+\begin{frame}{Result Analysis: Automated Tests \& Benchmarks}
+  \begin{block}{Automated Verification Suite}
+    \footnotesize
+    \textbf{39/39 \texttt{pytest} tests passed} across 6 test modules covering models, DAG validation, stale-attempt guards, schedulers, multi-process crash/freeze/recovery, Plotly visualization, and E2E benchmarks.
+  \end{block}
+  \vspace{0.2em}
+  \begin{table}
+    \centering
+    \scriptsize
+    \setlength{\tabcolsep}{3.5pt}
+    \caption{Measured Multi-Process Policy Comparison ($N=3$ workers, 2 trials per cell)}
+    \begin{tabular}{@{}llcccccc@{}}
+      \toprule
+      \textbf{Workload} & \textbf{Policy} & \textbf{Time (s)} & \textbf{Data (MB)} & \textbf{Util.} & \textbf{Time (s)} & \textbf{Data (MB)} & \textbf{Re-disp.} \\
+      & & \multicolumn{3}{c}{\textit{Normal (0\% failed)}} & \multicolumn{3}{c}{\textit{Crash-Injected (100\% success)}} \\
+      \midrule
+      \texttt{ml\_pipeline} & Round Robin & 2.356 & 95.0 & 35.6\% & 5.672 & 375.0 & 0.29\,ms \\
+      \texttt{ml\_pipeline} & Worker-Aware & \textbf{2.183} & \textbf{0.0} & \textbf{36.5\%} & \textbf{5.646} & \textbf{320.0} & 0.44\,ms \\
+      \texttt{chain} & Round Robin & 1.229 & 80.0 & 30.4\% & 4.477 & 270.0 & 0.33\,ms \\
+      \texttt{chain} & Worker-Aware & \textbf{1.109} & \textbf{0.0} & \textbf{30.6\%} & \textbf{4.443} & \textbf{180.0} & 0.32\,ms \\
+      \texttt{fan\_out\_fan\_in} & Round Robin & \textbf{0.907} & 130.0 & \textbf{55.9\%} & \textbf{4.359} & \textbf{230.0} & 0.35\,ms \\
+      \texttt{fan\_out\_fan\_in} & Worker-Aware & 0.983 & \textbf{70.0} & 54.4\% & 4.534 & 240.0 & 0.37\,ms \\
+      \texttt{indep.\_branches} & Round Robin & 1.059 & 90.0 & 71.0\% & 3.941 & 200.0 & 0.39\,ms \\
+      \texttt{indep.\_branches} & Worker-Aware & \textbf{0.941} & \textbf{80.0} & \textbf{75.2\%} & \textbf{3.818} & 200.0 & 0.71\,ms \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+\end{frame}
+
+\begin{frame}{Result Analysis: Visual Performance Comparison}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \centering
+      \textbf{\scriptsize Makespan \& Data Movement (MB)}\\[0.2em]
+      \includegraphics[width=\textwidth,height=0.62\textheight,keepaspectratio]{assets/chart_makespan_datamovement.png}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \centering
+      \textbf{\scriptsize Utilization, Recovery \& Overhead}\\[0.2em]
+      \includegraphics[width=\textwidth,height=0.62\textheight,keepaspectratio]{assets/chart_utilization_recovery.png}
+    \end{column}
+  \end{columns}
+  \vspace{0.25em}
+  \footnotesize
+  \textbf{Key Insight:} \texttt{WorkerAwarePolicy} eliminates remote data transfers (\textbf{-100\%} on \texttt{ml\_pipeline}/\texttt{chain}, \textbf{-46.2\%} on \texttt{fan\_out\_fan\_in}) and cuts makespan by up to \textbf{11.1\%}, while keeping controller overhead under \textbf{24\,ms} across full multi-process runs.
+\end{frame}
+
+% ==============================================================================
+% 13. SDG MAPPED
+% ==============================================================================
+\section{SDG Mapped}
+\begin{frame}{SDG Mapped: Industry, Innovation \& Infrastructure}
+  \begin{block}{UN Sustainable Development Goal 9 (SDG 9)}
+    \textbf{Target 9.1 \& 9.5:} Build resilient digital infrastructure and foster technical innovation through fault-tolerant, resource-efficient distributed workflow orchestration that minimizes redundant data movement across heterogeneous nodes.
+  \end{block}
+  \vspace{0.3em}
+  \begin{table}
+    \centering
+    \scriptsize
+    \setlength{\tabcolsep}{4pt}
+    \caption{Program Outcome (PO) \& Program Specific Outcome (PSO) Alignment}
+    \begin{tabularx}{\textwidth}{@{}llX@{}}
+      \toprule
+      \textbf{Code} & \textbf{Competency} & \textbf{Measurable Alignment in ForgeFlow} \\
+      \midrule
+      PO1 / PO2 & Knowledge \& Analysis & Formulated DAG acyclicity checks and composite cost model $C(t,w)$ balancing latency, transfer, and health. \\
+      PO3 / PO5 & Design \& Modern Tools & Built multi-process TCP IPC engine using Python 3.14, NetworkX, Streamlit, Plotly, and pytest (39/39 passing). \\
+      PO9 / PO10 & Teamwork \& Comm. & Modularized 4-member implementation, structured Git docs, and live benchmark visualization. \\
+      PSO1 / PSO2 & Distributed Systems & Implemented thread-safe state transitions, stale-attempt guards, and empirical policy evaluation. \\
+      \bottomrule
+    \end{tabularx}
+  \end{table}
+\end{frame}
+
+% ==============================================================================
+% 14. COMPLEX ENGINEERING PROBLEM
+% ==============================================================================
+\section{Complex Engineering Problem}
+\begin{frame}{Complex Engineering Problem (WK1--WK8 Alignment)}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Conflicting Engineering Trade-Offs}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Locality vs.\ Utilization (WK1, WK4):} On \texttt{fan\_out\_fan\_in}, \texttt{WorkerAware} cuts data transfer by \textbf{46.2\%} (70 vs.\ 130\,MB) by routing to cached slower nodes (W3), trading 76\,ms of parallel makespan (0.983\,s vs.\ 0.907\,s).
+          \item \textbf{Concurrency \& Stale Attempts (WK3, WK5):} Frozen workers may complete tasks after timeout and reassignment; monotonic \texttt{attempt\_id} checks in \texttt{WorkflowStateManager} prevent split-brain state corruption.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Indeterminate Failures \& Verification}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Indeterminate Failure Distinction (WK2, WK6):} Differentiates recoverable worker crashes (requeue within \texttt{max\_retries=2}), permanent task bugs (downstream cascade), and total pool loss (\texttt{worker\_recovery\_timeout\_sec}).
+          \item \textbf{Empirical Validation (WK8):} Tested across real OS subprocess boundaries, TCP sockets, and automated fault-injection trials rather than ideal simulations.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% 15. CONCLUSION & FUTURE ENHANCEMENT
+% ==============================================================================
+\section{Conclusion \& Future Enhancement}
+\begin{frame}{Conclusion \& Future Enhancement}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Conclusion}
+        \footnotesize
+        \begin{itemize}
+          \item Delivered \textbf{ForgeFlow}, a modular, multi-process DAG execution engine verified by \textbf{39/39} automated tests.
+          \item Demonstrated \textbf{100\% workflow completion} under single-worker crash injection with sub-millisecond (\textbf{0.29--0.71\,ms}) task re-dispatch after heartbeat timeout.
+          \item Confirmed \texttt{WorkerAwarePolicy} eliminates up to \textbf{100\%} of remote data movement on data-heavy pipelines while reducing makespan by up to \textbf{11.1\%}.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Future Enhancement}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{Multi-Host Distributed IPC:} Extend localhost TCP to gRPC/TLS sockets across physical cluster nodes.
+          \item \textbf{Persistent State Checkpoint:} Back \texttt{WorkflowStateManager} with SQLite/Raft logs for controller crash recovery.
+          \item \textbf{Dynamic Autoscaling \& Checkpointing:} Auto-spawn workers on queue depth spikes and checkpoint intermediate task artifacts.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% 16. REFERENCES
+% ==============================================================================
+\section{References}
+\begin{frame}{References (IEEE Format)}
+  \scriptsize
+  \begin{enumerate}
+    \item[{[1]}] E. Deelman et al., ``Pegasus: A workflow management system for science automation,'' \textit{Future Generation Computer Systems}, vol.\ 46, pp.\ 17--35, May 2015, doi: 10.1016/j.future.2014.10.008.
+    \item[{[2]}] J. Dean and S. Ghemawat, ``MapReduce: Simplified data processing on large clusters,'' in \textit{Proc.\ 6th USENIX Symp.\ Operating Systems Design and Implementation (OSDI)}, 2004, pp.\ 137--150.
+    \item[{[3]}] M. Isard et al., ``Dryad: Distributed data-parallel programs from sequential building blocks,'' in \textit{Proc.\ 2nd ACM SIGOPS/EuroSys European Conf.\ Computer Systems (EuroSys)}, 2007, pp.\ 59--72.
+    \item[{[4]}] B. Hindman et al., ``Mesos: A platform for fine-grained resource sharing in the data center,'' in \textit{Proc.\ 8th USENIX Symp.\ Networked Systems Design and Implementation (NSDI)}, 2011, pp.\ 295--308.
+    \item[{[5]}] M. Schwarzkopf, A. Konwinski, M. Abd-El-Malek, and J. Wilkes, ``Omega: Flexible, scalable schedulers for large compute clusters,'' in \textit{Proc.\ ACM European Conf.\ Computer Systems (EuroSys)}, 2013, pp.\ 351--364.
+    \item[{[6]}] D. Ongaro and J. Ousterhout, ``In search of an understandable consensus algorithm,'' in \textit{Proc.\ USENIX Annual Technical Conf.\ (USENIX ATC)}, 2014, pp.\ 305--319.
+    \item[{[7]}] A. Mulone, D. Medi\'c, I. Colonnelli, and M. Aldinucci, ``A formal framework for fault tolerance in hybrid scientific workflows,'' \textit{Future Generation Computer Systems}, vol.\ 176, Art.\ no.\ 108188, 2026.
+    \item[{[8]}] A.-D. Nan and A. F. Sp\u{a}taru, ``Data-locality-aware scheduling for serverless containerized workflows across the edge-cloud continuum,'' in \textit{Proc.\ 27th Int.\ Symp.\ SYNASC}, 2025.
+  \end{enumerate}
+\end{frame}
+
+\end{document}

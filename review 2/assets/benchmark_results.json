@@ -1,0 +1,1136 @@
+{
+  "metadata": {
+    "num_workers": 3,
+    "trials": 2,
+    "workflows": [
+      "ml_pipeline",
+      "chain",
+      "fan_out_fan_in",
+      "independent_branches"
+    ],
+    "policies": [
+      "round_robin",
+      "worker_aware"
+    ],
+    "generated_at_epoch": 1796669110.65407
+  },
+  "raw_trials": [
+    {
+      "scenario_name": "ml_pipeline",
+      "workflow_id": "ml_pipeline",
+      "workflow_name": "ML Training & Evaluation Pipeline",
+      "policy": "round_robin",
+      "failure_injected": false,
+      "trial_index": 0,
+      "completion_time_sec": 2.3432116508483887,
+      "total_tasks": 7,
+      "completed_tasks": 7,
+      "failed_tasks": 0,
+      "success_rate": 1.0,
+      "total_retries": 0,
+      "recovery_times_sec": [],
+      "avg_recovery_time_sec": 0.0,
+      "estimated_data_movement_mb": 95.0,
+      "worker_utilization": {
+        "W1": 0.28496145440308046,
+        "W2": 0.3630418958065522,
+        "W3": 0.4269780750013583
+      },
+      "avg_worker_utilization": 0.35832714173699703,
+      "controller_overhead_sec": 0.011368899999069981
+    },
+    {
+      "scenario_name": "ml_pipeline",
+      "workflow_id": "ml_pipeline",
+      "workflow_name": "ML Training & Evaluation Pipeline",
+      "policy": "round_robin",
+      "failure_injected": false,
+      "trial_index": 1,
+      "completion_time_sec": 2.3696556091308594,
+      "total_tasks": 7,
+      "completed_tasks": 7,
+      "failed_tasks": 0,
+      "success_rate": 1.0,
+      "total_retries": 0,
+      "recovery_times_sec": [],
+      "avg_recovery_time_sec": 0.0,
+      "estimated_data_movement_mb": 95.0,
+      "worker_utilization": {
+        "W1": 0.2817033823091449,
+        "W2": 0.35889139194869213,
+        "W3": 0.4220790549251358
+      },
+      "avg_worker_utilization": 0.35422460972765757,
+      "controller_overhead_sec": 0.011095500056399032
+    },
+    {
+      "scenario_name": "ml_pipeline",
+      "workflow_id": "ml_pipeline",
+      "workflow_name": "ML Training & Evaluation Pipeline",
+      "policy": "worker_aware",
+      "failure_injected": false,
+      "trial_index": 0,
+      "completion_time_sec": 2.218475580215454,
+      "total_tasks": 7,
+      "completed_tasks": 7,
+      "failed_tasks": 0,
+      "success_rate": 1.0,
+      "total_retries": 0,
+      "recovery_times_sec": [],
+      "avg_recovery_time_sec": 0.0,
+      "estimated_data_movement_mb": 0.0,
+      "worker_utilization": {
+        "W1": 0.3609577707960302,
+        "W2": 0.3837080775607765,
+        "W3": 0.33101378556922484
+      },
+      "avg_worker_utilization": 0.35855987797534383,
+      "controller_overhead_sec": 0.009482199980993755
+    },
+    {
+      "scenario_name": "ml_pipeline",
+      "workflow_id": "ml_pipeline",
+      "workflow_name": "ML Training & Evaluation Pipeline",
+      "policy": "worker_aware",
+      "failure_injected": false,
+      "trial_index": 1,
+      "completion_time_sec": 2.1474099159240723,
+      "total_tasks": 7,
+      "completed_tasks": 7,
+      "failed_tasks": 0,
+      "success_rate": 1.0,
+      "total_retries": 0,
+      "recovery_times_sec": [],
+      "avg_recovery_time_sec": 0.0,
+      "estimated_data_movement_mb": 0.0,
+      "worker_utilization": {
+        "W1": 0.37328504169408083,
+        "W2": 0.39611999259766695,
+        "W3": 0.3420739536279448
+      },
+      "avg_worker_utilization": 0.3704929959732309,
+      "controller_overhead_sec": 0.009921599921653979
+    },
+    {
+      "scenario_name": "chain",
+      "workflow_id": "chain",
+      "workflow_name": "5-Task Sequential Chain",
+      "policy": "round_robin",
+      "failure_injected": false,
+      "trial_index": 0,
+      "completion_time_sec": 1.2274181842803955,
+      "total_tasks": 5,
+      "completed_tasks": 5,
+      "failed_tasks": 0,
+      "success_rate": 1.0,
+      "total_retries": 0,
+      "recovery_times_sec": [],
+      "avg_recovery_time_sec": 0.0,
+      "estimated_data_movement_mb": 80.0,
+      "worker_utilization": {
+        "W1": 0.2722674344244988,
+        "W2": 0.367644056263154,
+        "W3": 0.27206945788878173
+      },
+      "avg_worker_utilization": 0.3039936495254782,
+      "controller_overhead_sec": 0.00520479999249801
+    },
+    {
+      "scenario_name": "chain",
+      "workflow_id": "chain",
+      "workflow_name": "5-Task Sequential Chain",
+      "policy": "round_robin",
+      "failure_injected": false,
+      "trial_index": 1,
+      "completion_time_sec": 1.2303228378295898,
+      "total_tasks": 5,
+      "completed_tasks": 5,
+      "failed_tasks": 0,
+      "success_rate": 1.0,
+      "total_retries": 0,
+      "recovery_times_sec": [],
+      "avg_recovery_time_sec": 0.0,
+      "estimated_data_movement_mb": 80.0,
+      "worker_utilization": {
+        "W1": 0.271607573008642,
+        "W2": 0.36674276549721063,
+        "W3": 0.271193860457473
+      },
+      "avg_worker_utilization": 0.3031813996544419,
+      "controller_overhead_sec": 0.005062999989604577
+    },
+    {
+      "scenario_name": "chain",
+      "workflow_id": "chain",
+      "workflow_name": "5-Task Sequential Chain",
+      "policy": "worker_aware",
+      "failure_injected": false,
+      "trial_index": 0,
+      "completion_time_sec": 1.1172194480895996,
+      "total_tasks": 5,
+      "completed_tasks": 5,
+      "failed_tasks": 0,
+      "success_rate": 1.0,
+      "total_retries": 0,
+      "recovery_times_sec": [],
+      "avg_recovery_time_sec": 0.0,
+      "estimated_data_movement_mb": 0.0,
+      "worker_utilization": {
+        "W1": 0.4488482552442851,
+        "W2": 0.2241108498676258,
+        "W3": 0.2389897530485762
+      },
+      "avg_worker_utilization": 0.30398295272016235,
+      "controller_overhead_sec": 0.004631799980415963
+    },
+    {
+      "scenario_name": "chain",
+      "workflow_id": "chain",
+      "workflow_name": "5-Task Sequential Chain",
+      "policy": "worker_aware",
+      "failure_injected": false,
+      "trial_index": 1,
+      "completion_time_sec": 1.1010923385620117,
+      "total_tasks": 5,
+      "completed_tasks": 5,
+      "failed_tasks": 0,
+      "success_rate": 1.0,
+      "total_retries": 0,
+      "recovery_times_sec": [],
+      "avg_recovery_time_sec": 0.0,
+      "estimated_data_movement_mb": 0.0,
+      "worker_utilization": {
+        "W1": 0.4554277442842803,
+        "W2": 0.22755403087012668,
+        "W3": 0.24238929892887362
+      },
+      "avg_worker_utilization": 0.3084570246944269,
+      "controller_overhead_sec": 0.005241999970166944
+    },
+    {
+      "scenario_name": "fan_out_fan_in",
+      "workflow_id": "fan_out_fan_in",
+      "workflow_name": "Scatter-Gather Fan-Out/Fan-In",
+      "policy": "round_robin",
+      "failure_injected": false,
+      "trial_index": 0,
+      "completion_time_sec": 0.9173717498779297,
+      "total_tasks": 6,
+      "completed_tasks": 6,
+      "failed_tasks": 0,
+      "success_rate": 1.0,
+      "total_retries": 0,
+      "recovery_times_sec": [],
+      "avg_recovery_time_sec": 0.0,
+      "estimated_data_movement_mb": 130.0,
+      "worker_utilization": {
+        "W1": 0.6199972912569884,
+        "W2": 0.600724842544291,
+        "W3": 0.4367738597284221
+      },
+      "avg_worker_utilization": 0.5524986645099005,
+      "controller_overhead_sec": 0.00410849999752827
+    },
+    {
+      "scenario_name": "fan_out_fan_in",
+      "workflow_id": "fan_out_fan_in",
+      "workflow_name": "Scatter-Gather Fan-Out/Fan-In",
+      "policy": "round_robin",
+      "failure_injected": false,
+      "trial_index": 1,
+      "completion_time_sec": 0.8958621025085449,
+      "total_tasks": 6,
+      "completed_tasks": 6,
+      "failed_tasks": 0,
+      "success_rate": 1.0,
+      "total_retries": 0,
+      "recovery_times_sec": [],
+      "avg_recovery_time_sec": 0.0,
+      "estimated_data_movement_mb": 130.0,
+      "worker_utilization": {
+        "W1": 0.6343253034242284,
+        "W2": 0.6147519785219924,
+        "W3": 0.44714470997078387
+      },
+      "avg_worker_utilization": 0.5654073306390016,
+      "controller_overhead_sec": 0.004040500003611669
+    },
+    {
+      "scenario_name": "fan_out_fan_in",
+      "workflow_id": "fan_out_fan_in",
+      "workflow_name": "Scatter-Gather Fan-Out/Fan-In",
+      "policy": "worker_aware",
+      "failure_injected": false,
+      "trial_index": 0,
+      "completion_time_sec": 0.9893894195556641,
+      "total_tasks": 6,
+      "completed_tasks": 6,
+      "failed_tasks": 0,
+      "success_rate": 1.0,
+      "total_retries": 0,
+      "recovery_times_sec": [],
+      "avg_recovery_time_sec": 0.0,
+      "estimated_data_movement_mb": 70.0,
+      "worker_utilization": {
+        "W1": 0.5742865132469034,
+        "W2": 0.30328806238372935,
+        "W3": 0.7423416760711359
+      },
+      "avg_worker_utilization": 0.5399720839005896,
+      "controller_overhead_sec": 0.004553999999188818
+    },
+    {
+      "scenario_name": "fan_out_fan_in",
+      "workflow_id": "fan_out_fan_in",
+      "workflow_name": "Scatter-Gather Fan-Out/Fan-In",
+      "policy": "worker_aware",
+      "failure_injected": false,
+      "trial_index": 1,
+      "completion_time_sec": 0.9761650562286377,
+      "total_tasks": 6,
+      "completed_tasks": 6,
+      "failed_tasks": 0,
+      "success_rate": 1.0,
+      "total_retries": 0,
+      "recovery_times_sec": [],
+      "avg_recovery_time_sec": 0.0,
+      "estimated_data_movement_mb": 70.0,
+      "worker_utilization": {
+        "W1": 0.5825254616231753,
+        "W2": 0.30780655185594336,
+        "W3": 0.7518339191892793
+      },
+      "avg_worker_utilization": 0.5473886442227993,
+      "controller_overhead_sec": 0.00466469996899832
+    },
+    {
+      "scenario_name": "independent_branches",
+      "workflow_id": "independent_branches",
+      "workflow_name": "3 Independent Multi-Step Branches",
+      "policy": "round_robin",
+      "failure_injected": false,
+      "trial_index": 0,
+      "completion_time_sec": 1.0593345165252686,
+      "total_tasks": 9,
+      "completed_tasks": 9,
+      "failed_tasks": 0,
+      "success_rate": 1.0,
+      "total_retries": 0,
+      "recovery_times_sec": [],
+      "avg_recovery_time_sec": 0.0,
+      "estimated_data_movement_mb": 90.0,
+      "worker_utilization": {
+        "W1": 0.47383899247091776,
+        "W2": 0.7093443933695102,
+        "W3": 0.9456238651467612
+      },
+      "avg_worker_utilization": 0.7096024169957298,
+      "controller_overhead_sec": 0.005399499932536855
+    },
+    {
+      "scenario_name": "independent_branches",
+      "workflow_id": "independent_branches",
+      "workflow_name": "3 Independent Multi-Step Branches",
+      "policy": "round_robin",
+      "failure_injected": false,
+      "trial_index": 1,
+      "completion_time_sec": 1.0578787326812744,
+      "total_tasks": 9,
+      "completed_tasks": 9,
+      "failed_tasks": 0,
+      "success_rate": 1.0,
+      "total_retries": 0,
+      "recovery_times_sec": [],
+      "avg_recovery_time_sec": 0.0,
+      "estimated_data_movement_mb": 90.0,
+      "worker_utilization": {
+        "W1": 0.4737915457754169,
+        "W2": 0.7101948236503184,
+        "W3": 0.9461679955159548
+      },
+      "avg_worker_utilization": 0.7100514549805633,
+      "controller_overhead_sec": 0.005466199974762276
+    },
+    {
+      "scenario_name": "independent_branches",
+      "workflow_id": "independent_branches",
+      "workflow_name": "3 Independent Multi-Step Branches",
+      "policy": "worker_aware",
+      "failure_injected": false,
+      "trial_index": 0,
+      "completion_time_sec": 0.967860221862793,
+      "total_tasks": 9,
+      "completed_tasks": 9,
+      "failed_tasks": 0,
+      "success_rate": 1.0,
+      "total_retries": 0,
+      "recovery_times_sec": [],
+      "avg_recovery_time_sec": 0.0,
+      "estimated_data_movement_mb": 90.0,
+      "worker_utilization": {
+        "W1": 0.6560120827964034,
+        "W2": 0.7766906656760686,
+        "W3": 0.7587624570277128
+      },
+      "avg_worker_utilization": 0.7304884018333949,
+      "controller_overhead_sec": 0.0055124000064097345
+    },
+    {
+      "scenario_name": "independent_branches",
+      "workflow_id": "independent_branches",
+      "workflow_name": "3 Independent Multi-Step Branches",
+      "policy": "worker_aware",
+      "failure_injected": false,
+      "trial_index": 1,
+      "completion_time_sec": 0.9135196208953857,
+      "total_tasks": 9,
+      "completed_tasks": 9,
+      "failed_tasks": 0,
+      "success_rate": 1.0,
+      "total_retries": 0,
+      "recovery_times_sec": [],
+      "avg_recovery_time_sec": 0.0,
+      "estimated_data_movement_mb": 70.0,
+      "worker_utilization": {
+        "W1": 0.6954202027727995,
+        "W2": 0.8229007706076268,
+        "W3": 0.8037484726166418
+      },
+      "avg_worker_utilization": 0.7740231486656893,
+      "controller_overhead_sec": 0.005078800008050166
+    },
+    {
+      "scenario_name": "ml_pipeline",
+      "workflow_id": "ml_pipeline",
+      "workflow_name": "ML Training & Evaluation Pipeline",
+      "policy": "round_robin",
+      "failure_injected": true,
+      "trial_index": 0,
+      "completion_time_sec": 5.701015949249268,
+      "total_tasks": 7,
+      "completed_tasks": 7,
+      "failed_tasks": 0,
+      "success_rate": 1.0,
+      "total_retries": 1,
+      "recovery_times_sec": [
+        0.0002772808074951172
+      ],
+      "avg_recovery_time_sec": 0.0002772808074951172,
+      "estimated_data_movement_mb": 375.0,
+      "worker_utilization": {
+        "W1": 0.0,
+        "W2": 0.24593335862963686,
+        "W3": 0.28084906519351915
+      },
+      "avg_worker_utilization": 0.17559414127438533,
+      "controller_overhead_sec": 0.02287819994671736
+    },
+    {
+      "scenario_name": "ml_pipeline",
+      "workflow_id": "ml_pipeline",
+      "workflow_name": "ML Training & Evaluation Pipeline",
+      "policy": "round_robin",
+      "failure_injected": true,
+      "trial_index": 1,
+      "completion_time_sec": 5.6436803340911865,
+      "total_tasks": 7,
+      "completed_tasks": 7,
+      "failed_tasks": 0,
+      "success_rate": 1.0,
+      "total_retries": 1,
+      "recovery_times_sec": [
+        0.0003075599670410156
+      ],
+      "avg_recovery_time_sec": 0.0003075599670410156,
+      "estimated_data_movement_mb": 375.0,
+      "worker_utilization": {
+        "W1": 0.0,
+        "W2": 0.2486914419163349,
+        "W3": 0.2837490618181646
+      },
+      "avg_worker_utilization": 0.17748016791149981,
+      "controller_overhead_sec": 0.02451270011079032
+    },
+    {
+      "scenario_name": "ml_pipeline",
+      "workflow_id": "ml_pipeline",
+      "workflow_name": "ML Training & Evaluation Pipeline",
+      "policy": "worker_aware",
+      "failure_injected": true,
+      "trial_index": 0,
+      "completion_time_sec": 5.646673202514648,
+      "total_tasks": 7,
+      "completed_tasks": 7,
+      "failed_tasks": 0,
+      "success_rate": 1.0,
+      "total_retries": 1,
+      "recovery_times_sec": [
+        0.0005366802215576172
+      ],
+      "avg_recovery_time_sec": 0.0005366802215576172,
+      "estimated_data_movement_mb": 320.0,
+      "worker_utilization": {
+        "W1": 0.0,
+        "W2": 0.2748816771101202,
+        "W3": 0.24823908693277413
+      },
+      "avg_worker_utilization": 0.17437358801429811,
+      "controller_overhead_sec": 0.023222999967401847
+    },
+    {
+      "scenario_name": "ml_pipeline",
+      "workflow_id": "ml_pipeline",
+      "workflow_name": "ML Training & Evaluation Pipeline",
+      "policy": "worker_aware",
+      "failure_injected": true,
+      "trial_index": 1,
+      "completion_time_sec": 5.644667387008667,
+      "total_tasks": 7,
+      "completed_tasks": 7,
+      "failed_tasks": 0,
+      "success_rate": 1.0,
+      "total_retries": 1,
+      "recovery_times_sec": [
+        0.0003528594970703125
+      ],
+      "avg_recovery_time_sec": 0.0003528594970703125,
+      "estimated_data_movement_mb": 320.0,
+      "worker_utilization": {
+        "W1": 0.0,
+        "W2": 0.274955970580666,
+        "W3": 0.24823659286372196
+      },
+      "avg_worker_utilization": 0.17439752114812931,
+      "controller_overhead_sec": 0.022920000046724454
+    },
+    {
+      "scenario_name": "chain",
+      "workflow_id": "chain",
+      "workflow_name": "5-Task Sequential Chain",
+      "policy": "round_robin",
+      "failure_injected": true,
+      "trial_index": 0,
+      "completion_time_sec": 4.504582405090332,
+      "total_tasks": 5,
+      "completed_tasks": 5,
+      "failed_tasks": 0,
+      "success_rate": 1.0,
+      "total_retries": 1,
+      "recovery_times_sec": [
+        0.0003952980041503906
+      ],
+      "avg_recovery_time_sec": 0.0003952980041503906,
+      "estimated_data_movement_mb": 270.0,
+      "worker_utilization": {
+        "W1": 0.0,
+        "W2": 0.15573186078409243,
+        "W3": 0.14819708908990714
+      },
+      "avg_worker_utilization": 0.10130964995799985,
+      "controller_overhead_sec": 0.017948899912880734
+    },
+    {
+      "scenario_name": "chain",
+      "workflow_id": "chain",
+      "workflow_name": "5-Task Sequential Chain",
+      "policy": "round_robin",
+      "failure_injected": true,
+      "trial_index": 1,
+      "completion_time_sec": 4.449812650680542,
+      "total_tasks": 5,
+      "completed_tasks": 5,
+      "failed_tasks": 0,
+      "success_rate": 1.0,
+      "total_retries": 1,
+      "recovery_times_sec": [
+        0.0002701282501220703
+      ],
+      "avg_recovery_time_sec": 0.0002701282501220703,
+      "estimated_data_movement_mb": 270.0,
+      "worker_utilization": {
+        "W1": 0.0,
+        "W2": 0.15758551090746628,
+        "W3": 0.1499811458124943
+      },
+      "avg_worker_utilization": 0.10252221890665353,
+      "controller_overhead_sec": 0.01715129987860564
+    },
+    {
+      "scenario_name": "chain",
+      "workflow_id": "chain",
+      "workflow_name": "5-Task Sequential Chain",
+      "policy": "worker_aware",
+      "failure_injected": true,
+      "trial_index": 0,
+      "completion_time_sec": 4.432971715927124,
+      "total_tasks": 5,
+      "completed_tasks": 5,
+      "failed_tasks": 0,
+      "success_rate": 1.0,
+      "total_retries": 1,
+      "recovery_times_sec": [
+        0.0003552436828613281
+      ],
+      "avg_recovery_time_sec": 0.0003552436828613281,
+      "estimated_data_movement_mb": 180.0,
+      "worker_utilization": {
+        "W1": 0.0,
+        "W2": 0.22598136514175507,
+        "W3": 0.06024468846495803
+      },
+      "avg_worker_utilization": 0.09540868453557104,
+      "controller_overhead_sec": 0.01706290004949551
+    },
+    {
+      "scenario_name": "chain",
+      "workflow_id": "chain",
+      "workflow_name": "5-Task Sequential Chain",
+      "policy": "worker_aware",
+      "failure_injected": true,
+      "trial_index": 1,
+      "completion_time_sec": 4.453179836273193,
+      "total_tasks": 5,
+      "completed_tasks": 5,
+      "failed_tasks": 0,
+      "success_rate": 1.0,
+      "total_retries": 1,
+      "recovery_times_sec": [
+        0.00028777122497558594
+      ],
+      "avg_recovery_time_sec": 0.00028777122497558594,
+      "estimated_data_movement_mb": 180.0,
+      "worker_utilization": {
+        "W1": 0.0,
+        "W2": 0.2248694274242571,
+        "W3": 0.05998994197898168
+      },
+      "avg_worker_utilization": 0.09495312313441294,
+      "controller_overhead_sec": 0.018174999946495518
+    },
+    {
+      "scenario_name": "fan_out_fan_in",
+      "workflow_id": "fan_out_fan_in",
+      "workflow_name": "Scatter-Gather Fan-Out/Fan-In",
+      "policy": "round_robin",
+      "failure_injected": true,
+      "trial_index": 0,
+      "completion_time_sec": 4.3800435066223145,
+      "total_tasks": 6,
+      "completed_tasks": 6,
+      "failed_tasks": 0,
+      "success_rate": 1.0,
+      "total_retries": 1,
+      "recovery_times_sec": [
+        0.00037550926208496094
+      ],
+      "avg_recovery_time_sec": 0.00037550926208496094,
+      "estimated_data_movement_mb": 230.0,
+      "worker_utilization": {
+        "W1": 0.0,
+        "W2": 0.25165138162063583,
+        "W3": 0.18288653954894918
+      },
+      "avg_worker_utilization": 0.144845973723195,
+      "controller_overhead_sec": 0.01668440000503324
+    },
+    {
+      "scenario_name": "fan_out_fan_in",
+      "workflow_id": "fan_out_fan_in",
+      "workflow_name": "Scatter-Gather Fan-Out/Fan-In",
+      "policy": "round_robin",
+      "failure_injected": true,
+      "trial_index": 1,
+      "completion_time_sec": 4.337942361831665,
+      "total_tasks": 6,
+      "completed_tasks": 6,
+      "failed_tasks": 0,
+      "success_rate": 1.0,
+      "total_retries": 1,
+      "recovery_times_sec": [
+        0.0003275871276855469
+      ],
+      "avg_recovery_time_sec": 0.0003275871276855469,
+      "estimated_data_movement_mb": 230.0,
+      "worker_utilization": {
+        "W1": 0.0,
+        "W2": 0.25400245279763295,
+        "W3": 0.18477055090735744
+      },
+      "avg_worker_utilization": 0.14625766790166347,
+      "controller_overhead_sec": 0.017256800027098507
+    },
+    {
+      "scenario_name": "fan_out_fan_in",
+      "workflow_id": "fan_out_fan_in",
+      "workflow_name": "Scatter-Gather Fan-Out/Fan-In",
+      "policy": "worker_aware",
+      "failure_injected": true,
+      "trial_index": 0,
+      "completion_time_sec": 4.539915084838867,
+      "total_tasks": 6,
+      "completed_tasks": 6,
+      "failed_tasks": 0,
+      "success_rate": 1.0,
+      "total_retries": 1,
+      "recovery_times_sec": [
+        0.00040721893310546875
+      ],
+      "avg_recovery_time_sec": 0.00040721893310546875,
+      "estimated_data_movement_mb": 240.0,
+      "worker_utilization": {
+        "W1": 0.0,
+        "W2": 0.18751958662024526,
+        "W3": 0.24990335255142057
+      },
+      "avg_worker_utilization": 0.1458076463905553,
+      "controller_overhead_sec": 0.018577600028947927
+    },
+    {
+      "scenario_name": "fan_out_fan_in",
+      "workflow_id": "fan_out_fan_in",
+      "workflow_name": "Scatter-Gather Fan-Out/Fan-In",
+      "policy": "worker_aware",
+      "failure_injected": true,
+      "trial_index": 1,
+      "completion_time_sec": 4.528234243392944,
+      "total_tasks": 6,
+      "completed_tasks": 6,
+      "failed_tasks": 0,
+      "success_rate": 1.0,
+      "total_retries": 1,
+      "recovery_times_sec": [
+        0.00032520294189453125
+      ],
+      "avg_recovery_time_sec": 0.00032520294189453125,
+      "estimated_data_movement_mb": 240.0,
+      "worker_utilization": {
+        "W1": 0.0,
+        "W2": 0.18800970847349394,
+        "W3": 0.25061578951129404
+      },
+      "avg_worker_utilization": 0.14620849932826266,
+      "controller_overhead_sec": 0.017212099934113212
+    },
+    {
+      "scenario_name": "independent_branches",
+      "workflow_id": "independent_branches",
+      "workflow_name": "3 Independent Multi-Step Branches",
+      "policy": "round_robin",
+      "failure_injected": true,
+      "trial_index": 0,
+      "completion_time_sec": 3.940062999725342,
+      "total_tasks": 9,
+      "completed_tasks": 9,
+      "failed_tasks": 0,
+      "success_rate": 1.0,
+      "total_retries": 1,
+      "recovery_times_sec": [
+        0.0003688335418701172
+      ],
+      "avg_recovery_time_sec": 0.0003688335418701172,
+      "estimated_data_movement_mb": 200.0,
+      "worker_utilization": {
+        "W1": 0.0,
+        "W2": 0.30519080534596105,
+        "W3": 0.3555915222923253
+      },
+      "avg_worker_utilization": 0.2202607758794288,
+      "controller_overhead_sec": 0.018557100047473796
+    },
+    {
+      "scenario_name": "independent_branches",
+      "workflow_id": "independent_branches",
+      "workflow_name": "3 Independent Multi-Step Branches",
+      "policy": "round_robin",
+      "failure_injected": true,
+      "trial_index": 1,
+      "completion_time_sec": 3.942699670791626,
+      "total_tasks": 9,
+      "completed_tasks": 9,
+      "failed_tasks": 0,
+      "success_rate": 1.0,
+      "total_retries": 1,
+      "recovery_times_sec": [
+        0.00040340423583984375
+      ],
+      "avg_recovery_time_sec": 0.00040340423583984375,
+      "estimated_data_movement_mb": 200.0,
+      "worker_utilization": {
+        "W1": 0.0,
+        "W2": 0.30504022634788264,
+        "W3": 0.355451370131526
+      },
+      "avg_worker_utilization": 0.22016386549313624,
+      "controller_overhead_sec": 0.016896800094400533
+    },
+    {
+      "scenario_name": "independent_branches",
+      "workflow_id": "independent_branches",
+      "workflow_name": "3 Independent Multi-Step Branches",
+      "policy": "worker_aware",
+      "failure_injected": true,
+      "trial_index": 0,
+      "completion_time_sec": 3.805016279220581,
+      "total_tasks": 9,
+      "completed_tasks": 9,
+      "failed_tasks": 0,
+      "success_rate": 1.0,
+      "total_retries": 1,
+      "recovery_times_sec": [
+        0.0007157325744628906
+      ],
+      "avg_recovery_time_sec": 0.0007157325744628906,
+      "estimated_data_movement_mb": 200.0,
+      "worker_utilization": {
+        "W1": 0.0,
+        "W2": 0.39481092583070976,
+        "W3": 0.2632377699590743
+      },
+      "avg_worker_utilization": 0.21934956526326133,
+      "controller_overhead_sec": 0.021084400024847127
+    },
+    {
+      "scenario_name": "independent_branches",
+      "workflow_id": "independent_branches",
+      "workflow_name": "3 Independent Multi-Step Branches",
+      "policy": "worker_aware",
+      "failure_injected": true,
+      "trial_index": 1,
+      "completion_time_sec": 3.831578254699707,
+      "total_tasks": 9,
+      "completed_tasks": 9,
+      "failed_tasks": 0,
+      "success_rate": 1.0,
+      "total_retries": 1,
+      "recovery_times_sec": [
+        0.0007064342498779297
+      ],
+      "avg_recovery_time_sec": 0.0007064342498779297,
+      "estimated_data_movement_mb": 200.0,
+      "worker_utilization": {
+        "W1": 0.0,
+        "W2": 0.3921128318747463,
+        "W3": 0.26133878350827994
+      },
+      "avg_worker_utilization": 0.21781720512767544,
+      "controller_overhead_sec": 0.01937430007092189
+    }
+  ],
+  "summary": [
+    {
+      "scenario_name": "ml_pipeline",
+      "workflow_id": "ml_pipeline",
+      "policy": "round_robin",
+      "failure_injected": false,
+      "completion_time_sec": 2.356433629989624,
+      "success_rate": 1.0,
+      "avg_recovery_time_sec": 0.0,
+      "estimated_data_movement_mb": 95.0,
+      "avg_worker_utilization": 0.35627587573232733,
+      "controller_overhead_sec": 0.011232200027734507,
+      "total_retries": 0.0
+    },
+    {
+      "scenario_name": "ml_pipeline",
+      "workflow_id": "ml_pipeline",
+      "policy": "worker_aware",
+      "failure_injected": false,
+      "completion_time_sec": 2.182942748069763,
+      "success_rate": 1.0,
+      "avg_recovery_time_sec": 0.0,
+      "estimated_data_movement_mb": 0.0,
+      "avg_worker_utilization": 0.3645264369742873,
+      "controller_overhead_sec": 0.009701899951323867,
+      "total_retries": 0.0
+    },
+    {
+      "scenario_name": "chain",
+      "workflow_id": "chain",
+      "policy": "round_robin",
+      "failure_injected": false,
+      "completion_time_sec": 1.2288705110549927,
+      "success_rate": 1.0,
+      "avg_recovery_time_sec": 0.0,
+      "estimated_data_movement_mb": 80.0,
+      "avg_worker_utilization": 0.3035875245899601,
+      "controller_overhead_sec": 0.005133899991051294,
+      "total_retries": 0.0
+    },
+    {
+      "scenario_name": "chain",
+      "workflow_id": "chain",
+      "policy": "worker_aware",
+      "failure_injected": false,
+      "completion_time_sec": 1.1091558933258057,
+      "success_rate": 1.0,
+      "avg_recovery_time_sec": 0.0,
+      "estimated_data_movement_mb": 0.0,
+      "avg_worker_utilization": 0.3062199887072946,
+      "controller_overhead_sec": 0.004936899975291453,
+      "total_retries": 0.0
+    },
+    {
+      "scenario_name": "fan_out_fan_in",
+      "workflow_id": "fan_out_fan_in",
+      "policy": "round_robin",
+      "failure_injected": false,
+      "completion_time_sec": 0.9066169261932373,
+      "success_rate": 1.0,
+      "avg_recovery_time_sec": 0.0,
+      "estimated_data_movement_mb": 130.0,
+      "avg_worker_utilization": 0.558952997574451,
+      "controller_overhead_sec": 0.004074500000569969,
+      "total_retries": 0.0
+    },
+    {
+      "scenario_name": "fan_out_fan_in",
+      "workflow_id": "fan_out_fan_in",
+      "policy": "worker_aware",
+      "failure_injected": false,
+      "completion_time_sec": 0.9827772378921509,
+      "success_rate": 1.0,
+      "avg_recovery_time_sec": 0.0,
+      "estimated_data_movement_mb": 70.0,
+      "avg_worker_utilization": 0.5436803640616945,
+      "controller_overhead_sec": 0.004609349984093569,
+      "total_retries": 0.0
+    },
+    {
+      "scenario_name": "independent_branches",
+      "workflow_id": "independent_branches",
+      "policy": "round_robin",
+      "failure_injected": false,
+      "completion_time_sec": 1.0586066246032715,
+      "success_rate": 1.0,
+      "avg_recovery_time_sec": 0.0,
+      "estimated_data_movement_mb": 90.0,
+      "avg_worker_utilization": 0.7098269359881466,
+      "controller_overhead_sec": 0.005432849953649566,
+      "total_retries": 0.0
+    },
+    {
+      "scenario_name": "independent_branches",
+      "workflow_id": "independent_branches",
+      "policy": "worker_aware",
+      "failure_injected": false,
+      "completion_time_sec": 0.9406899213790894,
+      "success_rate": 1.0,
+      "avg_recovery_time_sec": 0.0,
+      "estimated_data_movement_mb": 80.0,
+      "avg_worker_utilization": 0.7522557752495421,
+      "controller_overhead_sec": 0.00529560000722995,
+      "total_retries": 0.0
+    },
+    {
+      "scenario_name": "ml_pipeline",
+      "workflow_id": "ml_pipeline",
+      "policy": "round_robin",
+      "failure_injected": true,
+      "completion_time_sec": 5.672348141670227,
+      "success_rate": 1.0,
+      "avg_recovery_time_sec": 0.0002924203872680664,
+      "estimated_data_movement_mb": 375.0,
+      "avg_worker_utilization": 0.17653715459294256,
+      "controller_overhead_sec": 0.02369545002875384,
+      "total_retries": 1.0
+    },
+    {
+      "scenario_name": "ml_pipeline",
+      "workflow_id": "ml_pipeline",
+      "policy": "worker_aware",
+      "failure_injected": true,
+      "completion_time_sec": 5.645670294761658,
+      "success_rate": 1.0,
+      "avg_recovery_time_sec": 0.00044476985931396484,
+      "estimated_data_movement_mb": 320.0,
+      "avg_worker_utilization": 0.17438555458121371,
+      "controller_overhead_sec": 0.02307150000706315,
+      "total_retries": 1.0
+    },
+    {
+      "scenario_name": "chain",
+      "workflow_id": "chain",
+      "policy": "round_robin",
+      "failure_injected": true,
+      "completion_time_sec": 4.477197527885437,
+      "success_rate": 1.0,
+      "avg_recovery_time_sec": 0.00033271312713623047,
+      "estimated_data_movement_mb": 270.0,
+      "avg_worker_utilization": 0.10191593443232669,
+      "controller_overhead_sec": 0.017550099895743188,
+      "total_retries": 1.0
+    },
+    {
+      "scenario_name": "chain",
+      "workflow_id": "chain",
+      "policy": "worker_aware",
+      "failure_injected": true,
+      "completion_time_sec": 4.443075776100159,
+      "success_rate": 1.0,
+      "avg_recovery_time_sec": 0.00032150745391845703,
+      "estimated_data_movement_mb": 180.0,
+      "avg_worker_utilization": 0.09518090383499199,
+      "controller_overhead_sec": 0.017618949997995514,
+      "total_retries": 1.0
+    },
+    {
+      "scenario_name": "fan_out_fan_in",
+      "workflow_id": "fan_out_fan_in",
+      "policy": "round_robin",
+      "failure_injected": true,
+      "completion_time_sec": 4.35899293422699,
+      "success_rate": 1.0,
+      "avg_recovery_time_sec": 0.0003515481948852539,
+      "estimated_data_movement_mb": 230.0,
+      "avg_worker_utilization": 0.14555182081242923,
+      "controller_overhead_sec": 0.016970600016065873,
+      "total_retries": 1.0
+    },
+    {
+      "scenario_name": "fan_out_fan_in",
+      "workflow_id": "fan_out_fan_in",
+      "policy": "worker_aware",
+      "failure_injected": true,
+      "completion_time_sec": 4.534074664115906,
+      "success_rate": 1.0,
+      "avg_recovery_time_sec": 0.0003662109375,
+      "estimated_data_movement_mb": 240.0,
+      "avg_worker_utilization": 0.14600807285940898,
+      "controller_overhead_sec": 0.01789484998153057,
+      "total_retries": 1.0
+    },
+    {
+      "scenario_name": "independent_branches",
+      "workflow_id": "independent_branches",
+      "policy": "round_robin",
+      "failure_injected": true,
+      "completion_time_sec": 3.941381335258484,
+      "success_rate": 1.0,
+      "avg_recovery_time_sec": 0.00038611888885498047,
+      "estimated_data_movement_mb": 200.0,
+      "avg_worker_utilization": 0.22021232068628252,
+      "controller_overhead_sec": 0.017726950070937164,
+      "total_retries": 1.0
+    },
+    {
+      "scenario_name": "independent_branches",
+      "workflow_id": "independent_branches",
+      "policy": "worker_aware",
+      "failure_injected": true,
+      "completion_time_sec": 3.818297266960144,
+      "success_rate": 1.0,
+      "avg_recovery_time_sec": 0.0007110834121704102,
+      "estimated_data_movement_mb": 200.0,
+      "avg_worker_utilization": 0.21858338519546838,
+      "controller_overhead_sec": 0.02022935004788451,
+      "total_retries": 1.0
+    }
+  ],
+  "failure_modes": {
+    "single_worker_crash": {
+      "crashed_worker_id": "W1",
+      "interrupted_task_id": "dataset",
+      "workflow_error": null,
+      "metrics": {
+        "completion_time_sec": 5.570125579833984,
+        "total_tasks": 7,
+        "completed_tasks": 7,
+        "failed_tasks": 0,
+        "success_rate": 1.0,
+        "total_retries": 1,
+        "recovery_times_sec": [
+          0.0003230571746826172
+        ],
+        "avg_recovery_time_sec": 0.0003230571746826172,
+        "estimated_data_movement_mb": 320.0,
+        "worker_utilization": {
+          "W1": 0.0,
+          "W2": 0.27858025420788607,
+          "W3": 0.2515481886212269
+        },
+        "avg_worker_utilization": 0.17670948094303765,
+        "controller_overhead_sec": 0.025210000021615997
+      },
+      "worker_statuses": {
+        "W1": "failed",
+        "W2": "available",
+        "W3": "available"
+      }
+    },
+    "all_workers_crash_timeout_2s": {
+      "worker_recovery_timeout_sec": 2.0,
+      "crash_to_termination_sec": 4.7685,
+      "workflow_error": "Workflow terminated: No available workers.",
+      "metrics": {
+        "completion_time_sec": 5.019403696060181,
+        "total_tasks": 7,
+        "completed_tasks": 1,
+        "failed_tasks": 6,
+        "success_rate": 0.14285714285714285,
+        "total_retries": 1,
+        "recovery_times_sec": [],
+        "avg_recovery_time_sec": 0.0,
+        "estimated_data_movement_mb": 0.0,
+        "worker_utilization": {
+          "W1": 0.0399553437308533,
+          "W2": 0.0,
+          "W3": 0.0
+        },
+        "avg_worker_utilization": 0.013318447910284434,
+        "controller_overhead_sec": 0.020192700045299716
+      },
+      "task_statuses": {
+        "dataset": "completed",
+        "data_cleaning": "failed",
+        "feature_extraction": "failed",
+        "model_a": "failed",
+        "model_b": "failed",
+        "evaluation": "failed",
+        "final_result": "failed"
+      }
+    },
+    "repeated_task_failure_cascade": {
+      "max_retries": 2,
+      "workflow_error": "Workflow failed: 7 task(s) failed after exhausting retries (max_retries=2).",
+      "metrics": {
+        "completion_time_sec": 0.518265962600708,
+        "total_tasks": 7,
+        "completed_tasks": 0,
+        "failed_tasks": 7,
+        "success_rate": 0.0,
+        "total_retries": 3,
+        "recovery_times_sec": [
+          0.009464740753173828,
+          0.035967111587524414
+        ],
+        "avg_recovery_time_sec": 0.02271592617034912,
+        "estimated_data_movement_mb": 240.0,
+        "worker_utilization": {
+          "W1": 0.2911248456019855,
+          "W2": 0.2919901645302045,
+          "W3": 0.29185629541371766
+        },
+        "avg_worker_utilization": 0.29165710184863586,
+        "controller_overhead_sec": 0.002995100017869845
+      },
+      "task_statuses": {
+        "dataset": "failed",
+        "data_cleaning": "failed",
+        "feature_extraction": "failed",
+        "model_a": "failed",
+        "model_b": "failed",
+        "evaluation": "failed",
+        "final_result": "failed"
+      },
+      "task_retries": {
+        "dataset": 3,
+        "data_cleaning": 0,
+        "feature_extraction": 0,
+        "model_a": 0,
+        "model_b": 0,
+        "evaluation": 0,
+        "final_result": 0
+      }
+    }
+  }
+}
